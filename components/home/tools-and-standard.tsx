@@ -4,6 +4,7 @@ import { getImageProps } from "next/image";
 import type { ReactNode } from "react";
 
 import { Link } from "@/components/ui/link";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import standardAvif from "@/public/images/cire-standard.avif";
 import standardImage from "@/public/images/cire-standard.jpg";
 import toolsAvif from "@/public/images/cire-tools.avif";
@@ -47,10 +48,12 @@ export function ToolsComingSoon() {
       {/* Wide screens run the photo's soft left side behind the copy; narrower screens show it below, wide enough to keep all three tips. */}
       <div className="relative aspect-2/1 [mask-image:linear-gradient(to_bottom,transparent,black_25%)] sm:aspect-21/9 lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto lg:[mask-image:none]">
         {/* The AVIF is a sharpened, larger copy of the JPEG; replace both together. */}
-        <picture>
-          <source srcSet={toolsAvif.src} type="image/avif" />
-          <img {...tools} className="object-cover object-right-bottom" />
-        </picture>
+        <RevealBrush className="absolute inset-0">
+          <picture>
+            <source srcSet={toolsAvif.src} type="image/avif" />
+            <img {...tools} className="object-cover object-right-bottom" />
+          </picture>
+        </RevealBrush>
       </div>
     </section>
   );
@@ -71,10 +74,12 @@ export function CireStandard() {
     >
       <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[30vw]">
         {/* The AVIF is a sharpened, larger copy of the JPEG; replace both together. */}
-        <picture>
-          <source srcSet={standardAvif.src} type="image/avif" />
-          <img {...standard} className="object-cover" />
-        </picture>
+        <RevealBrush className="absolute inset-0">
+          <picture>
+            <source srcSet={standardAvif.src} type="image/avif" />
+            <img {...standard} className="object-cover" />
+          </picture>
+        </RevealBrush>
         <p className="absolute top-4 right-6 text-right text-[11px] leading-snug text-white uppercase sm:top-6 sm:right-10">
           <span className="block font-semibold">A higher</span>
           <span className="block opacity-85">standard always</span>

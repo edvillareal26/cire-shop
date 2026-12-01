@@ -6,6 +6,7 @@ import { Emblem } from "@/components/brand/emblem";
 import { Logo } from "@/components/brand/logo";
 import { JoinForm } from "@/components/join/join-form";
 import { Link } from "@/components/ui/link";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import backgroundAvif from "@/public/images/cire-list-bg.avif";
 import background from "@/public/images/cire-list-bg.jpg";
@@ -39,10 +40,12 @@ export default function JoinPage() {
   return (
     <div className="relative isolate flex min-h-svh flex-1 flex-col overflow-hidden bg-[#1d1910] text-cream">
       {/* The AVIF is a sharpened, larger copy of the JPEG; replace both together. */}
-      <picture>
-        <source srcSet={backgroundAvif.src} type="image/avif" />
-        <img {...photo} className="-z-10 object-cover" />
-      </picture>
+      <RevealBrush className="absolute inset-0 -z-10">
+        <picture>
+          <source srcSet={backgroundAvif.src} type="image/avif" />
+          <img {...photo} className="object-cover" />
+        </picture>
+      </RevealBrush>
       {/* The photo is bright travertine; the scrim keeps the cream copy readable on it. */}
       <div
         aria-hidden

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import { CATEGORIES, type Category, getCategoryHref } from "@/lib/categories";
 import type { Image as ImageType } from "@/lib/media/types";
 import { getFirstProductByType } from "@/lib/product/server";
@@ -90,7 +91,7 @@ function EssentialsGrid({ cards }: { cards: EssentialCard[] }) {
       {cards.map((card) => (
         <li key={card.title}>
           <Link className="group grid gap-7 text-center sm:gap-9" href={card.href}>
-            <div className={ARCH_CLASS}>
+            <RevealBrush className={ARCH_CLASS}>
               {card.image ? (
                 <Image
                   alt={card.image.altText || card.title}
@@ -100,7 +101,7 @@ function EssentialsGrid({ cards }: { cards: EssentialCard[] }) {
                   src={card.image.url}
                 />
               ) : null}
-            </div>
+            </RevealBrush>
             <div className="grid gap-4">
               <h3 className="text-sm font-semibold tracking-[0.3em] uppercase sm:text-base">
                 {card.title}

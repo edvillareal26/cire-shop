@@ -6,6 +6,7 @@ import { RichTextPage } from "@/components/content/rich-text-page";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import { Skeleton } from "@/components/ui/skeleton";
 import { shopConfig } from "@/lib/config";
 import { getPage } from "@/lib/pages/server";
@@ -63,13 +64,15 @@ async function AboutContent() {
             in every set.
           </p>
         </div>
-        <Image
-          alt="Cire lash tray in its woven olive case beside Signature Bond, Lash Primer, and Super Bonder on travertine"
-          className="aspect-3/2 h-auto w-full bg-muted object-cover"
-          loading="eager"
-          sizes="100vw"
-          src={aboutPhoto}
-        />
+        <RevealBrush>
+          <Image
+            alt="Cire lash tray in its woven olive case beside Signature Bond, Lash Primer, and Super Bonder on travertine"
+            className="aspect-3/2 h-auto w-full bg-muted object-cover"
+            loading="eager"
+            sizes="100vw"
+            src={aboutPhoto}
+          />
+        </RevealBrush>
       </Container>
       <section className="bg-muted py-16 sm:py-20">
         <Container>

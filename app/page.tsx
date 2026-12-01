@@ -9,6 +9,7 @@ import { CireStandard, ToolsComingSoon } from "@/components/home/tools-and-stand
 import { FullPage } from "@/components/layout/full-page";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import { shopConfig } from "@/lib/config";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import heroLandscapeAvif from "@/public/images/hero-landscape.avif";
@@ -72,13 +73,15 @@ function Hero() {
       className="relative isolate -mt-19 flex h-[calc(100svh-2.25rem)] min-h-150 overflow-hidden bg-olive-deep text-cream"
       data-full-page-section
     >
-      <picture>
-        {/* Each AVIF is a sharpened, larger copy of the JPEG beside it; replace both together. */}
-        <source media={HERO_LANDSCAPE} srcSet={heroLandscapeAvif.src} type="image/avif" />
-        <source media={HERO_LANDSCAPE} srcSet={landscape.src} />
-        <source srcSet={heroPortraitAvif.src} type="image/avif" />
-        <img {...portrait} className="-z-10 object-cover object-bottom landscape:object-right" />
-      </picture>
+      <RevealBrush className="absolute inset-0 -z-10">
+        <picture>
+          {/* Each AVIF is a sharpened, larger copy of the JPEG beside it; replace both together. */}
+          <source media={HERO_LANDSCAPE} srcSet={heroLandscapeAvif.src} type="image/avif" />
+          <source media={HERO_LANDSCAPE} srcSet={landscape.src} />
+          <source srcSet={heroPortraitAvif.src} type="image/avif" />
+          <img {...portrait} className="object-cover object-bottom landscape:object-right" />
+        </picture>
+      </RevealBrush>
       {/* The portrait photo's products fill a bottom band 66vw tall; the copy centres on the wall above it. */}
       <div className="mx-auto flex w-full max-w-360 flex-col justify-center px-6 pt-19 portrait:pb-[66vw] sm:px-12 lg:px-[9.8%]">
         <h1 className="font-serif text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.95] font-light italic">

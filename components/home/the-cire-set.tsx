@@ -5,6 +5,7 @@ import { Emblem } from "@/components/brand/emblem";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import { formatPrice } from "@/lib/money";
 import { getBundles } from "@/lib/product/server";
 import type { BundleCard } from "@/lib/product/types";
@@ -82,13 +83,15 @@ function BundleCardView({ bundle }: { bundle: BundleCard }) {
     <article className="grid h-full grid-rows-[auto_1fr_auto] gap-3">
       <Link className="group relative block aspect-square overflow-hidden" href={href}>
         {bundle.featuredImage ? (
-          <Image
-            alt={bundle.featuredImage.altText || bundle.title}
-            className="object-contain transition-transform duration-700 group-hover:scale-105"
-            fill
-            sizes="(min-width: 768px) 45vw, 100vw"
-            src={bundle.featuredImage.url}
-          />
+          <RevealBrush className="absolute inset-0">
+            <Image
+              alt={bundle.featuredImage.altText || bundle.title}
+              className="object-contain transition-transform duration-700 group-hover:scale-105"
+              fill
+              sizes="(min-width: 768px) 45vw, 100vw"
+              src={bundle.featuredImage.url}
+            />
+          </RevealBrush>
         ) : (
           <span className="absolute inset-0 bg-cream/10" />
         )}
