@@ -75,7 +75,7 @@ export function CireStandard() {
           <source srcSet={standardAvif.src} type="image/avif" />
           <img {...standard} className="object-cover" />
         </picture>
-        <p className="absolute right-6 bottom-6 text-right text-[11px] leading-snug uppercase sm:right-10">
+        <p className="absolute top-4 right-6 text-right text-[11px] leading-snug text-white uppercase sm:top-6 sm:right-10">
           <span className="block font-semibold">A higher</span>
           <span className="block opacity-85">standard always</span>
         </p>
