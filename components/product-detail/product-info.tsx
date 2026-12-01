@@ -76,7 +76,7 @@ function ProductInfoDescription({
   return (
     <div data-slot="product-info-description" className={className} {...props}>
       <div
-        className="prose max-w-none text-[0.9375rem]/relaxed text-foreground/90"
+        className="prose max-w-none text-[0.9375rem]/relaxed text-foreground/90 prose-ol:ps-12 prose-ul:ps-12 prose-li:ps-2"
         // oxlint-disable-next-line react/no-danger -- Product descriptions pass through sanitizeShopifyHtml when fetched.
         dangerouslySetInnerHTML={{ __html: descriptionHtml }}
       />
