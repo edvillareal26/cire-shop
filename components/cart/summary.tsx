@@ -119,7 +119,7 @@ export function CartCheckout({ className, label = "Checkout" }: CartCheckoutProp
       <Button
         aria-busy={isCheckingOut || isUpdatingCart || undefined}
         aria-describedby={checkoutError ? checkoutErrorId : undefined}
-        className="h-12 w-full max-w-66 justify-center rounded-md px-10 text-base font-normal"
+        className="h-12 w-full max-w-66 justify-center px-10 text-base font-normal"
         disabled={isCheckoutDisabled}
         onClick={handleCheckout}
         type="button"

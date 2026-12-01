@@ -55,7 +55,7 @@ function CartWarningMessages({ group }: { group: CartErrorGroup }) {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss"
-          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-amber-100 dark:hover:bg-amber-900/40"
+          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center hover:bg-amber-100 dark:hover:bg-amber-900/40"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

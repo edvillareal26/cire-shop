@@ -16,7 +16,7 @@ import { CartSummary } from "./summary";
 import { CartWarnings } from "./warnings";
 
 const BUTTON_CLASS =
-  "inline-flex h-12 items-center justify-center rounded-md bg-primary px-8 text-base text-primary-foreground transition-colors hover:bg-primary/90";
+  "inline-flex h-12 items-center justify-center bg-primary px-8 text-base text-primary-foreground transition-colors hover:bg-primary/90";
 
 export function CartPageContent() {
   const cart = useSuspenseCart((state) => state.data);

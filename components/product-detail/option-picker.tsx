@@ -27,7 +27,7 @@ export function OptionPicker({
       <div className="flex flex-wrap gap-2">
         {option.values.map((value) => {
           const classes = cn(
-            "grid min-w-13 place-items-center rounded-md border px-3.5 text-center transition-colors",
+            "grid min-w-13 place-items-center border px-3.5 text-center transition-colors",
             compact ? "h-9 text-sm" : "h-11 text-base sm:min-w-15 sm:text-lg",
             !value.exists
               ? "cursor-not-allowed border-dashed border-border text-muted-foreground/50 line-through"

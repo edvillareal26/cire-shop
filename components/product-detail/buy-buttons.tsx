@@ -114,7 +114,7 @@ export function BuyButtons({
           </span>
           <div
             aria-labelledby={quantityLabelId}
-            className="grid h-11 w-28 shrink-0 grid-cols-3 items-center rounded-md border border-foreground/80"
+            className="grid h-11 w-28 shrink-0 grid-cols-3 items-center border border-foreground/80"
             role="group"
           >
             <button
@@ -152,7 +152,7 @@ export function BuyButtons({
             missingRequiredPlan ||
             pending
           }
-          className="h-12.5 min-w-36 flex-1 justify-center rounded-md text-base sm:text-lg data-[selection-unresolved=true]:disabled:opacity-100"
+          className="h-12.5 min-w-36 flex-1 justify-center text-base sm:text-lg data-[selection-unresolved=true]:disabled:opacity-100"
         >
           {getButtonText()}
         </Button>
@@ -160,7 +160,7 @@ export function BuyButtons({
           <a
             aria-busy={isCheckingOut || undefined}
             aria-disabled={checkoutNowUrl ? undefined : true}
-            className="flex h-12.5 min-w-36 flex-1 cursor-pointer items-center justify-center rounded-md bg-white px-4 text-base text-olive-deep transition-colors hover:bg-white/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:text-lg"
+            className="flex h-12.5 min-w-36 flex-1 cursor-pointer items-center justify-center bg-white px-4 text-base text-olive-deep transition-colors hover:bg-white/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:text-lg"
             href={checkoutNowUrl}
             onClick={(event) => {
               if (!checkoutNowUrl || isCheckingOut) {
@@ -181,7 +181,7 @@ export function BuyButtons({
           aria-disabled={buyNowUrl ? undefined : true}
           aria-label="Buy with Shop Pay"
           className={cn(
-            "flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-shop px-4 text-white transition-colors hover:bg-shop/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+            "flex h-12 w-full cursor-pointer items-center justify-center bg-shop px-4 text-white transition-colors hover:bg-shop/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
             !availableForSale && "invisible",
           )}
           data-selection-unresolved={isSelectionUnresolved}

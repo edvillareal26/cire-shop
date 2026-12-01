@@ -74,7 +74,7 @@ export function ContactForm() {
           {state.status === "error" ? state.message : null}
         </p>
         <button
-          className="h-11 w-40 cursor-pointer rounded-lg border border-[#a9a9a3] bg-[#f3ece1] text-lg text-[#2e3226] transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-40 cursor-pointer border border-[#a9a9a3] bg-[#f3ece1] text-lg text-[#2e3226] transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-60"
           disabled={pending}
           type="submit"
         >

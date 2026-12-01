@@ -169,7 +169,7 @@ export function CollectionFilterSidebar({
             />
             <button
               aria-label="Apply price"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+              className="flex size-8 cursor-pointer items-center justify-center bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
               onClick={() => applyPrice(parsePriceValue(minInput), parsePriceValue(maxInput))}
               type="button"
             >
@@ -269,7 +269,7 @@ interface FilterBadgeProps {
 
 function FilterBadge({ href, label, onRemove }: FilterBadgeProps) {
   const className =
-    "inline-flex cursor-pointer items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/25";
+    "inline-flex cursor-pointer items-center gap-1 bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/25";
   const content = (
     <>
       {label}

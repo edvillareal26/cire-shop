@@ -93,9 +93,9 @@ function AccountLabelSkeleton() {
 function SidebarSkeleton() {
   return (
     <div className="flex flex-col gap-1">
-      <Skeleton className="h-9 w-full rounded-lg" />
-      <Skeleton className="h-9 w-full rounded-lg" />
-      <Skeleton className="h-9 w-full rounded-lg" />
+      <Skeleton className="h-9 w-full rounded-none" />
+      <Skeleton className="h-9 w-full rounded-none" />
+      <Skeleton className="h-9 w-full rounded-none" />
     </div>
   );
 }

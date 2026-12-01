@@ -168,7 +168,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                   Clear
                 </button>
               )}
-              <DialogPrimitive.Close className="shrink-0 flex items-center justify-center rounded-full text-foreground/40 hover:text-foreground transition-colors">
+              <DialogPrimitive.Close className="shrink-0 flex items-center justify-center text-foreground/40 hover:text-foreground transition-colors">
                 <X className="size-4" />
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>
@@ -229,7 +229,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                           onClick={() =>
                             navigate(getSearchResultUrl({ baseUrl: "/search", term: query.trim() }))
                           }
-                          className="inline-flex items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-medium h-9 px-5 hover:bg-primary/90 transition-colors"
+                          className="inline-flex items-center justify-center bg-primary text-primary-foreground text-sm font-medium h-9 px-5 hover:bg-primary/90 transition-colors"
                         >
                           View All
                         </button>
@@ -263,7 +263,7 @@ function SuggestionChip({
       data-active={active}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center rounded-full border px-3 py-1 text-sm transition-colors cursor-pointer",
+        "inline-flex items-center border px-3 py-1 text-sm transition-colors cursor-pointer",
         active
           ? "bg-foreground text-background border-foreground"
           : "bg-transparent text-foreground border-border hover:bg-accent",
@@ -331,7 +331,7 @@ function LoadingSkeleton() {
         </div>
       ))}
       <div className="pt-2 pb-1 flex justify-center">
-        <div className="h-9 w-32 rounded-lg bg-accent/40 animate-pulse" />
+        <div className="h-9 w-32 bg-accent/40 animate-pulse" />
       </div>
     </div>
   );

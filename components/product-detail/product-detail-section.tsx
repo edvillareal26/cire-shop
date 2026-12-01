@@ -446,7 +446,7 @@ function GiftCardPurchaseFormFallback() {
           </div>
         </div>
       </div>
-      <div className="flex h-12 w-full cursor-not-allowed items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground opacity-50">
+      <div className="flex h-12 w-full cursor-not-allowed items-center justify-center bg-primary text-sm font-medium text-primary-foreground opacity-50">
         Add to Cart
       </div>
     </div>
@@ -457,7 +457,7 @@ function QuantityPickerFallback() {
   return (
     <div aria-hidden="true" className="flex items-center gap-4">
       <span className="text-lg">Quantity:</span>
-      <div className="grid h-11 w-28 shrink-0 grid-cols-3 items-center rounded-md border border-foreground/80">
+      <div className="grid h-11 w-28 shrink-0 grid-cols-3 items-center border border-foreground/80">
         <MinusIcon className="mx-auto size-4 opacity-50" />
         <span className="text-center text-base tabular-nums">1</span>
         <PlusIcon className="mx-auto size-4" />
@@ -489,13 +489,13 @@ function BuyButtonsFallback({
       ) : null}
       {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
       <div className="flex flex-wrap gap-3.5">
-        <div className="flex h-12.5 min-w-36 flex-1 items-center justify-center rounded-md bg-primary text-base text-primary-foreground sm:text-lg">
+        <div className="flex h-12.5 min-w-36 flex-1 items-center justify-center bg-primary text-base text-primary-foreground sm:text-lg">
           {showLabel ? (allInStock ? "Add To Cart" : "Out of Stock") : null}
         </div>
         {!selectedPlan && !variant?.requiresSellingPlan ? (
           <div
             className={cn(
-              "flex h-12.5 min-w-36 flex-1 items-center justify-center rounded-md bg-white text-base text-olive-deep sm:text-lg",
+              "flex h-12.5 min-w-36 flex-1 items-center justify-center bg-white text-base text-olive-deep sm:text-lg",
               !allInStock && "opacity-50",
             )}
           >

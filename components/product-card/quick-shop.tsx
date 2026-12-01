@@ -152,7 +152,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
         render={
           <button
             aria-label={`${label}: ${title}`}
-            className="absolute right-2.5 bottom-2.5 z-10 hidden size-9 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background lg:flex"
+            className="absolute right-2.5 bottom-2.5 z-10 hidden size-9 cursor-pointer items-center justify-center bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background lg:flex"
             onClick={load}
             type="button"
           >
@@ -376,7 +376,7 @@ function QuickShopSkeleton() {
           <Skeleton className="h-5 w-12" />
           <div className="flex flex-wrap gap-2.5">
             {[0, 1, 2, 3, 4].map((value) => (
-              <Skeleton className="h-9.5 w-15 rounded-lg" key={value} />
+              <Skeleton className="h-9.5 w-15 rounded-none" key={value} />
             ))}
           </div>
         </div>

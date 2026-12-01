@@ -180,7 +180,7 @@ function CartLineItem({ item }: CartLineItemProps) {
 
               <div
                 aria-label="Item quantity"
-                className="flex h-11 w-19 items-center justify-between rounded-md border border-foreground/80 pr-1 pl-3 focus-within:ring-1 focus-within:ring-foreground"
+                className="flex h-11 w-19 items-center justify-between border border-foreground/80 pr-1 pl-3 focus-within:ring-1 focus-within:ring-foreground"
                 role="group"
               >
                 <input
@@ -199,7 +199,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                   <button
                     {...register("increase")}
                     aria-label={`Increase quantity: ${lineName}`}
-                    className="grid h-4.5 w-6 cursor-pointer place-items-center rounded-sm hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid h-4.5 w-6 cursor-pointer place-items-center hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={isOptimistic || !canUpdateQuantity || quantity >= 99}
                     type="submit"
                   >
@@ -208,7 +208,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                   <button
                     {...register("decrease")}
                     aria-label={`Decrease quantity: ${lineName}`}
-                    className="grid h-4.5 w-6 cursor-pointer place-items-center rounded-sm hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid h-4.5 w-6 cursor-pointer place-items-center hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={isOptimistic || !canUpdateQuantity || quantity <= 1}
                     type="submit"
                   >
@@ -230,7 +230,7 @@ function CartLineItem({ item }: CartLineItemProps) {
             <button
               {...register("remove")}
               aria-label={`Remove item: ${lineName}`}
-              className="grid size-10 cursor-pointer place-items-center rounded-md text-foreground transition-colors hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
+              className="grid size-10 cursor-pointer place-items-center text-foreground transition-colors hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={isOptimistic || !canRemove}
               type="submit"
             >

@@ -26,13 +26,13 @@ export default function SignInFailedPage() {
             {/* oxlint-disable-next-line next/no-html-link-for-pages -- Sign-in must be a full document navigation so the proxy can start OAuth. */}
             <a
               href="/account/login"
-              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-lg bg-primary px-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex h-12 cursor-pointer items-center justify-center bg-primary px-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Try again
             </a>
             <Link
               href="/"
-              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-lg border px-8 text-sm font-medium transition-colors hover:bg-muted"
+              className="inline-flex h-12 cursor-pointer items-center justify-center border px-8 text-sm font-medium transition-colors hover:bg-muted"
             >
               Continue shopping
             </Link>

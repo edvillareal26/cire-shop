@@ -50,7 +50,7 @@ function ProfileSkeleton() {
         <Skeleton className="h-4 w-16" />
         <Skeleton className="h-9 w-full" />
       </div>
-      <Skeleton className="h-9 w-24 rounded-lg" />
+      <Skeleton className="h-9 w-24 rounded-none" />
     </div>
   );
 }
