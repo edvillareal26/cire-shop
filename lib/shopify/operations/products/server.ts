@@ -29,6 +29,7 @@ import {
   PRODUCT_VARIANT_FRAGMENT,
   PURCHASABLE_PRODUCT_VARIANT_FRAGMENT,
 } from "@/lib/shopify/fragments/variant";
+import { listBulletParagraphs } from "@/lib/shopify/html";
 import { sanitizeShopifyHtml } from "@/lib/shopify/html/server";
 import { decodeShopifyId } from "@/lib/shopify/id/server";
 import type {
@@ -123,7 +124,7 @@ export async function fetchProduct({
   if (!data.product) return undefined;
   return {
     ...transformShopifyProductDetails(data.product),
-    descriptionHtml: sanitizeShopifyHtml(data.product.descriptionHtml),
+    descriptionHtml: listBulletParagraphs(sanitizeShopifyHtml(data.product.descriptionHtml)),
   };
 }
 
@@ -259,7 +260,7 @@ export async function fetchProductWithVariants({
   const product = transformShopifyProductDetails(data.product);
   return {
     ...product,
-    descriptionHtml: sanitizeShopifyHtml(data.product.descriptionHtml),
+    descriptionHtml: listBulletParagraphs(sanitizeShopifyHtml(data.product.descriptionHtml)),
     variantsComplete: product.variantsComplete && !response.errors?.length,
   };
 }
