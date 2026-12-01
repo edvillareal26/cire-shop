@@ -8,13 +8,21 @@ import type { Image as ImageType } from "@/lib/media/types";
 import { getFirstProductByType } from "@/lib/product/server";
 
 // Card copy per category; each card opens the shop page filtered to that category.
-const DESCRIPTIONS: Record<string, string> = {
-  "Lash Adhesives":
-    "Our professional lash adhesive, selected with performance and consistency in mind.",
-  "Lash Bonder": "Essential for longer lasting retention and a flawless finish.",
-  "Lash Extensions":
-    "A curated selection of Cire lash trays in essential curls, lengths, thickness, and finishes.",
-  "Lash Primer": "Preps natural lashes for optimal adhesion.",
+const CARD_COPY: Record<string, { description: string; title?: string }> = {
+  "Lash Adhesives": {
+    description:
+      "Our professional lash adhesive, selected with performance and consistency in mind.",
+    title: "Adhesive",
+  },
+  "Lash Bonder": {
+    description: "Essential for longer lasting retention and a flawless finish.",
+    title: "Bonder",
+  },
+  "Lash Extensions": {
+    description:
+      "A curated selection of Cire lash trays in essential curls, lengths, thickness, and finishes.",
+  },
+  "Lash Primer": { description: "Preps natural lashes for optimal adhesion.", title: "Primer" },
 };
 
 const GRID_CLASS = "grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4";
@@ -56,11 +64,12 @@ interface EssentialCard {
 }
 
 function toCard(category: Category, image: ImageType | null): EssentialCard {
+  const copy = CARD_COPY[category.productType];
   return {
-    description: DESCRIPTIONS[category.productType] ?? "",
+    description: copy?.description ?? "",
     href: getCategoryHref(category),
     image,
-    title: category.title,
+    title: copy?.title ?? category.title,
   };
 }
 
