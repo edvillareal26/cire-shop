@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import Image from "next/image";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { AutoPlayVideo } from "@/components/ui/auto-play-video";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -28,23 +28,49 @@ function itemKey(item: GalleryItem) {
 export function ProductGallery({ items, title, wishlist }: ProductGalleryProps) {
   const [track, setTrack] = useState<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
+  const scrollTarget = useRef<number | null>(null);
   const count = items.length;
 
   // Swiping moves the track directly, so the selected thumbnail follows the scroll position.
+  // A smooth scroll from show() passes the slides between, so the thumbnail holds its target until it lands.
   useEffect(() => {
     if (!track) return;
     const sync = () => {
       const width = track.offsetWidth;
-      if (width > 0) setIndex(Math.round(track.scrollLeft / width));
+      if (width === 0) return;
+      const position = track.scrollLeft / width;
+      if (scrollTarget.current !== null) {
+        if (Math.abs(position - scrollTarget.current) > 0.01) return;
+        scrollTarget.current = null;
+      }
+      setIndex(Math.round(position));
     };
+    const release = () => {
+      scrollTarget.current = null;
+    };
+    const settle = () => {
+      release();
+      sync();
+    };
+    const inputs = ["pointerdown", "touchstart", "wheel"] as const;
     track.addEventListener("scroll", sync, { passive: true });
-    return () => track.removeEventListener("scroll", sync);
+    track.addEventListener("scrollend", settle);
+    for (const type of inputs) track.addEventListener(type, release, { passive: true });
+    return () => {
+      track.removeEventListener("scroll", sync);
+      track.removeEventListener("scrollend", settle);
+      for (const type of inputs) track.removeEventListener(type, release);
+    };
   }, [track]);
 
   function show(next: number) {
     if (!track || count === 0) return;
     const target = (next + count) % count;
-    track.scrollTo({ behavior: "smooth", left: target * track.offsetWidth });
+    const width = track.offsetWidth;
+    if (width > 0 && Math.abs(track.scrollLeft / width - target) > 0.01) {
+      scrollTarget.current = target;
+      track.scrollTo({ behavior: "smooth", left: target * width });
+    }
     setIndex(target);
   }
 
