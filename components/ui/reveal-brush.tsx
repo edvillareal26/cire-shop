@@ -178,7 +178,7 @@ let gpu: Gpu | null | undefined;
 let lastPointer: Point | null = null;
 let pointer: Point | null = null;
 
-/** Reveals the photo inside as rows of lashes filling in from top to bottom on first view, and draws fading lashes along a moving pointer. */
+/** Reveals the photo inside as rows of lashes filling in from top to bottom each time its page is shown, and draws fading lashes along a moving pointer. */
 export function RevealBrush({ children, className }: RevealBrushProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -292,11 +292,12 @@ function trackPhoto(
     view.disconnect();
     photo.disposed = true;
     photos.delete(photo);
-    // A remount, such as React's development double effects, finds an unrevealed photo still hidden.
-    if (photo.reveal !== "done") root.dataset.reveal = "waiting";
+    // Next.js keeps a page it navigates away from and shows it again on return, so the photo hides here to reveal again then.
+    root.dataset.reveal = "waiting";
     endReveal(photo);
     unloadPhoto(photo);
     photo.lashes = [];
+    setShown(photo, false);
     if (photos.size > 0) return;
     window.removeEventListener("pointermove", trackPointer);
     window.removeEventListener("pointerout", dropPointer);
