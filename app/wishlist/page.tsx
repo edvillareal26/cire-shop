@@ -18,10 +18,15 @@ export default function WishlistPage() {
     <Page>
       <Container className="grid gap-10">
         <div className="grid gap-3">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
+          <p
+            className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground"
+            data-aos="fade-up"
+          >
             Saved for later
           </p>
-          <h1 className="font-serif text-5xl font-light italic">Wishlist</h1>
+          <h1 className="font-serif text-5xl font-light italic" data-aos="fade-up">
+            Wishlist
+          </h1>
         </div>
         <Suspense fallback={<WishlistSkeleton />}>
           <WishlistProducts />
@@ -37,12 +42,15 @@ async function WishlistProducts() {
   if (products.length === 0) {
     return (
       <div className="grid justify-items-center gap-4 bg-muted px-6 py-16 text-center">
-        <p className="font-serif text-2xl italic">Your wishlist is empty.</p>
-        <p className="text-sm text-muted-foreground">
+        <p className="font-serif text-2xl italic" data-aos="fade-up">
+          Your wishlist is empty.
+        </p>
+        <p className="text-sm text-muted-foreground" data-aos="fade-up">
           Tap the heart on any product to save it here.
         </p>
         <Link
           className="mt-4 inline-flex bg-primary px-8 py-3.5 text-xs uppercase tracking-[0.24em] text-primary-foreground hover:bg-olive-deep"
+          data-aos="fade-up"
           href="/shop"
         >
           Shop the collection

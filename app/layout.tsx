@@ -12,6 +12,7 @@ import { CartUI } from "@/components/cart/cart-ui";
 import { CartProviderWrapper } from "@/components/cart/context";
 import { CartStandardActionsScript } from "@/components/cart/standard-actions";
 import { Footer } from "@/components/footer";
+import { AnimateOnScroll } from "@/components/layout/animate-on-scroll";
 import { PageTransition } from "@/components/layout/page-transition";
 import { RouteSegmentMarker } from "@/components/layout/route-segment-client";
 import { StorefrontChrome } from "@/components/layout/storefront-chrome";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <PageTransition />
           </Suspense>
+          <AnimateOnScroll />
           <StorefrontChrome>
             <Nav />
           </StorefrontChrome>

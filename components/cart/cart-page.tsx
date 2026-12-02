@@ -26,8 +26,10 @@ export function CartPageContent() {
       <CartPageLayout>
         <div className="grid justify-items-center gap-6 rounded-md border border-foreground/40 px-6 py-16 text-center">
           <CartWarnings />
-          <h2 className="text-2xl sm:text-3xl">Your cart is empty</h2>
-          <Link className={BUTTON_CLASS} href="/shop">
+          <h2 className="text-2xl sm:text-3xl" data-aos="fade-up">
+            Your cart is empty
+          </h2>
+          <Link className={BUTTON_CLASS} data-aos="fade-up" href="/shop">
             Continue Shopping
           </Link>
         </div>

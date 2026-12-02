@@ -151,6 +151,24 @@
   background: linear-gradient(90deg, currentColor 60%, transparent 0) 0 0 / 12px 1px repeat-x;
 }
 
+/* AnimateOnScroll fades marked section text up as it enters view; the fallback shows any it never takes over. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-aos="fade-up"],
+    [data-aos-children="fade-up"] > :not(:only-child),
+    [data-aos-children="fade-up"] > :only-child > *
+  ) {
+    opacity: 0;
+    animation: aos-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes aos-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
 @layer utilities {
   /* Hide scrollbar for Chrome, Safari and Opera */
   .scrollbar-hide::-webkit-scrollbar {

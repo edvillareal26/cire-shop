@@ -71,7 +71,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
             <SearchAnalyticsTracker searchParamsPromise={searchParams} />
           </Suspense>
           <div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl" data-aos="fade-up">
               <Link href="/search">Search</Link>
               <Suspense fallback={null}>
                 <SearchQueryLabel searchParamsPromise={searchParams} />

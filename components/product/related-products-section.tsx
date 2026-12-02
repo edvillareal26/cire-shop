@@ -14,12 +14,14 @@ function SectionShell({ children }: { children: ReactNode }) {
         <div className="flex items-end justify-between gap-4">
           <h2
             className="text-[clamp(1.5rem,2.2vw,2rem)] leading-tight font-semibold"
+            data-aos="fade-up"
             id="related-products"
           >
             Related Products
           </h2>
           <Link
             className="shrink-0 text-lg underline underline-offset-4 transition-colors hover:text-muted-foreground"
+            data-aos="fade-up"
             href="/shop"
           >
             View All

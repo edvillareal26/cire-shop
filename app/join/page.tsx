@@ -63,21 +63,36 @@ export default function JoinPage() {
 
       <section className="flex flex-1 flex-col items-center justify-center px-5 pt-4 pb-16 text-center sm:pb-[clamp(1rem,calc((100svh_-_680px)_*_0.5),8rem)]">
         <Emblem className="w-24 text-[#9d957f] sm:w-[clamp(96px,14.5svh,136px)]" />
-        <h1 className="mt-10 font-serif text-[clamp(2.4rem,4.25vw,3.8rem)] leading-none font-normal uppercase tracking-[0.18em] sm:mt-[clamp(1.25rem,3.4svh,2rem)]">
+        <h1
+          className="mt-10 font-serif text-[clamp(2.4rem,4.25vw,3.8rem)] leading-none font-normal uppercase tracking-[0.18em] sm:mt-[clamp(1.25rem,3.4svh,2rem)]"
+          data-aos="fade-up"
+        >
           Look closer.
         </h1>
-        <p className="mt-4 font-serif text-[clamp(1.3rem,2.16vw,1.95rem)] leading-none uppercase tracking-[0.175em] sm:mt-3">
+        <p
+          className="mt-4 font-serif text-[clamp(1.3rem,2.16vw,1.95rem)] leading-none uppercase tracking-[0.175em] sm:mt-3"
+          data-aos="fade-up"
+        >
           Something is coming.
         </p>
-        <p className="mt-10 font-serif text-lg leading-[1.45] tracking-[0.22em] text-cream/90 sm:mt-[clamp(1.5rem,5.1svh,3rem)] sm:text-xl sm:leading-[1.2]">
+        <p
+          className="mt-10 font-serif text-lg leading-[1.45] tracking-[0.22em] text-cream/90 sm:mt-[clamp(1.5rem,5.1svh,3rem)] sm:text-xl sm:leading-[1.2]"
+          data-aos="fade-up"
+        >
           Be the first to know when
           <br />
           Cire opens its doors.
         </p>
-        <div className="mt-10 grid w-full justify-items-center sm:mt-[clamp(1.5rem,4.7svh,2.75rem)]">
+        <div
+          className="mt-10 grid w-full justify-items-center sm:mt-[clamp(1.5rem,4.7svh,2.75rem)]"
+          data-aos="fade-up"
+        >
           <JoinForm />
         </div>
-        <p className="mt-6 text-[10px] uppercase tracking-[0.16em] text-cream/85 sm:text-[11px] sm:tracking-[0.3em]">
+        <p
+          className="mt-6 text-[10px] uppercase tracking-[0.16em] text-cream/85 sm:text-[11px] sm:tracking-[0.3em]"
+          data-aos="fade-up"
+        >
           Early access. First look. Launch updates.
         </p>
       </section>

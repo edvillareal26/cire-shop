@@ -29,15 +29,18 @@ export function ToolsComingSoon() {
       className="relative isolate grid overflow-hidden bg-[#414140] text-white lg:block lg:aspect-[43/10] lg:min-h-72"
     >
       <div className="grid content-center gap-5 px-6 py-14 sm:px-12 lg:h-full lg:w-[42%] lg:py-0 lg:pl-[6.9%]">
-        <p className={EYEBROW_CLASS}>The Cire Tools</p>
+        <p className={EYEBROW_CLASS} data-aos="fade-up">
+          The Cire Tools
+        </p>
         <div className="grid gap-3">
           <h2
             className={cn(HEADING_CLASS, "text-[clamp(2.5rem,4.6vw,4.5rem)]/[1.05]")}
+            data-aos="fade-up"
             id="tools-heading"
           >
             Coming Soon.
           </h2>
-          <p className="text-base tracking-[0.12em] sm:text-lg lg:text-xl">
+          <p className="text-base tracking-[0.12em] sm:text-lg lg:text-xl" data-aos="fade-up">
             Considered tools. Precise application.
           </p>
         </div>
@@ -80,20 +83,29 @@ export function CireStandard() {
             <img {...standard} className="object-cover" />
           </picture>
         </RevealBrush>
-        <p className="absolute top-4 right-6 text-right text-[11px] leading-snug text-white uppercase sm:top-6 sm:right-10">
+        <p
+          className="absolute top-4 right-6 text-right text-[11px] leading-snug text-white uppercase sm:top-6 sm:right-10"
+          data-aos="fade-up"
+        >
           <span className="block font-semibold">A higher</span>
           <span className="block opacity-85">standard always</span>
         </p>
       </div>
       <div className="grid content-center gap-6 px-6 py-14 sm:px-12 lg:py-20 lg:pr-[8%] lg:pl-[8.2%]">
-        <p className={EYEBROW_CLASS}>The Cire Standard</p>
+        <p className={EYEBROW_CLASS} data-aos="fade-up">
+          The Cire Standard
+        </p>
         <h2
           className={cn(HEADING_CLASS, "text-[clamp(2.5rem,4.2vw,4.25rem)]/[1.05]")}
+          data-aos="fade-up"
           id="standard-heading"
         >
           The art of beauty, refined.
         </h2>
-        <p className="max-w-[40rem] text-base leading-snug tracking-[0.1em] sm:text-lg lg:text-xl">
+        <p
+          className="max-w-[40rem] text-base leading-snug tracking-[0.1em] sm:text-lg lg:text-xl"
+          data-aos="fade-up"
+        >
           From lash trays to aftercare, every Cire essential is designed with intention – for a more
           seamless, beautiful lash experience.
         </p>
@@ -118,6 +130,7 @@ function ArrowLink({ children, className, href }: ArrowLinkProps) {
         "group inline-flex w-fit items-center gap-3 text-sm font-medium tracking-[0.22em] uppercase sm:text-[15px] lg:text-[17px]",
         className,
       )}
+      data-aos="fade-up"
       href={href}
     >
       <span className="underline decoration-1 underline-offset-[6px]">{children}</span>

@@ -41,11 +41,12 @@ export function ShopTheEssentials() {
         <div className="grid justify-items-center gap-7">
           <h2
             className="text-center font-serif text-[clamp(1.75rem,2.6vw,2.375rem)] font-light tracking-[0.12em] uppercase"
+            data-aos="fade-up"
             id="essentials-heading"
           >
             Shop the Essentials
           </h2>
-          <span aria-hidden className="h-px w-12 bg-cream/60" />
+          <span aria-hidden className="h-px w-12 bg-cream/60" data-aos="fade-up" />
         </div>
         <Suspense
           fallback={<EssentialsGrid cards={CATEGORIES.map((category) => toCard(category, null))} />}
@@ -103,10 +104,16 @@ function EssentialsGrid({ cards }: { cards: EssentialCard[] }) {
               ) : null}
             </RevealBrush>
             <div className="grid gap-4">
-              <h3 className="text-sm font-semibold tracking-[0.3em] uppercase sm:text-base">
+              <h3
+                className="text-sm font-semibold tracking-[0.3em] uppercase sm:text-base"
+                data-aos="fade-up"
+              >
                 {card.title}
               </h3>
-              <p className="mx-auto max-w-[34ch] text-xs leading-relaxed tracking-[0.14em] text-cream/85 sm:text-[13px]">
+              <p
+                className="mx-auto max-w-[34ch] text-xs leading-relaxed tracking-[0.14em] text-cream/85 sm:text-[13px]"
+                data-aos="fade-up"
+              >
                 {card.description}
               </p>
             </div>

@@ -84,18 +84,25 @@ function Hero() {
       </RevealBrush>
       {/* The portrait photo's products fill a bottom band 66vw tall; the copy centres on the wall above it. */}
       <div className="mx-auto flex w-full max-w-360 flex-col justify-center px-6 pt-19 portrait:pb-[66vw] sm:px-12 lg:px-[9.8%]">
-        <h1 className="font-serif text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.95] font-light italic">
+        <h1
+          className="font-serif text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.95] font-light italic"
+          data-aos="fade-up"
+        >
           Perfect
           <br />
           the ritual.
         </h1>
-        <p className="mt-6 font-serif text-base uppercase tracking-[0.12em] sm:text-lg">
+        <p
+          className="mt-6 font-serif text-base uppercase tracking-[0.12em] sm:text-lg"
+          data-aos="fade-up"
+        >
           Premium lash essentials
           <br />
           for a higher standard
         </p>
         <Link
           className="mt-10 inline-flex w-fit items-center border border-cream/85 px-7 py-3.5 text-[13px] uppercase tracking-[0.24em] transition-colors hover:bg-cream hover:text-olive-deep sm:ml-13"
+          data-aos="fade-up"
           href="/shop"
         >
           Shop now

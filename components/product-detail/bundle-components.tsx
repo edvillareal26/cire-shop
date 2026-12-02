@@ -58,8 +58,10 @@ interface BundleProductListProps {
 function BundleProductList({ items, title }: BundleProductListProps) {
   return (
     <div className="grid gap-2.5" data-slot="bundle-components">
-      <h2 className="font-medium text-foreground/70 text-sm">{title}</h2>
-      <ul className="grid gap-2.5">
+      <h2 className="font-medium text-foreground/70 text-sm" data-aos="fade-up">
+        {title}
+      </h2>
+      <ul className="grid gap-2.5" data-aos-children="fade-up">
         {items.map((item) => (
           <li key={item.key}>
             <Link

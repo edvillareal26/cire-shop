@@ -119,10 +119,14 @@ function CollectionHeader({
       <BreadcrumbSchema items={breadcrumbItems} />
       <CollectionSchema collection={{ description, path, title, updatedAt }} />
       <div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl" data-aos="fade-up">
           <Link href={path}>{title}</Link>
         </h1>
-        {description && <p className="mt-1 leading-6 text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="mt-1 leading-6 text-muted-foreground" data-aos="fade-up">
+            {description}
+          </p>
+        )}
       </div>
     </>
   );

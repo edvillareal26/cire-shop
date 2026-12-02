@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { ProductInfoOptions } from "@/components/product-detail/product-info";
 import { ProductPrice } from "@/components/product-detail/product-price";
@@ -38,11 +38,11 @@ export function ProductForm({
   );
 }
 
-interface ProductFormOptionsProps {
+interface ProductFormOptionsProps extends ComponentProps<"div"> {
   handle: string;
 }
 
-export function ProductFormOptions({ handle }: ProductFormOptionsProps) {
+export function ProductFormOptions({ handle, ...props }: ProductFormOptionsProps) {
   const { options, selectOption } = useProduct();
   const optionGroups: OptionGroupState[] = options.map((option) => ({
     name: option.name,
@@ -60,7 +60,7 @@ export function ProductFormOptions({ handle }: ProductFormOptionsProps) {
       };
     }),
   }));
-  return <ProductInfoOptions options={optionGroups} onSelectValue={selectOption} />;
+  return <ProductInfoOptions {...props} options={optionGroups} onSelectValue={selectOption} />;
 }
 
 export function ProductFormPrice({

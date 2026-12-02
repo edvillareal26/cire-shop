@@ -20,11 +20,14 @@ export default function NotFoundError() {
       ) : null}
       <Container className="flex flex-1 flex-col items-center justify-center text-center">
         <div className="flex flex-col items-center text-center gap-2.5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl">Page Not Found</h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-xl">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl" data-aos="fade-up">
+            Page Not Found
+          </h1>
+          <p className="text-sm md:text-base text-muted-foreground max-w-xl" data-aos="fade-up">
             The link may be incorrect, or the page has been removed.
           </p>
           <Link
+            data-aos="fade-up"
             href="/search"
             className="inline-flex items-center justify-center h-12 px-8 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >

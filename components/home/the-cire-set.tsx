@@ -42,11 +42,15 @@ async function ResolvedCireSet() {
           <Emblem className="absolute top-0 left-1/2 w-30 -translate-x-1/2 text-cream/15 sm:w-[clamp(8rem,10.7vw,9.75rem)]" />
           <h2
             className="relative font-serif text-[clamp(2rem,2.8vw,2.5rem)]/none font-normal tracking-[0.1em] uppercase"
+            data-aos="fade-up"
             id="cire-set-heading"
           >
             The Retention Edit
           </h2>
-          <p className="relative mt-3 max-w-112 text-[13px] leading-snug tracking-[0.12em] text-cream/90">
+          <p
+            className="relative mt-3 max-w-112 text-[13px] leading-snug tracking-[0.12em] text-cream/90"
+            data-aos="fade-up"
+          >
             A considered selection of Cire essentials, brought together with intention.
           </p>
         </header>
@@ -55,6 +59,7 @@ async function ResolvedCireSet() {
         <div className="mx-auto grid w-full max-w-200 gap-6">
           <Link
             className="justify-self-end text-sm tracking-[0.08em] text-cream/80 uppercase underline underline-offset-4 transition-colors hover:text-cream"
+            data-aos="fade-up"
             href="/shop"
           >
             Shop the Retention Edit →
@@ -102,7 +107,7 @@ function BundleCardView({ bundle }: { bundle: BundleCard }) {
           </span>
         ) : null}
       </Link>
-      <div className="grid content-start gap-1 px-3">
+      <div className="grid content-start gap-1 px-3" data-aos="fade-up">
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="font-serif text-[1.375rem] font-semibold tracking-[0.06em]">
             <Link className="transition-opacity hover:opacity-80" href={href}>
@@ -117,7 +122,9 @@ function BundleCardView({ bundle }: { bundle: BundleCard }) {
           <p className="text-sm tracking-[0.08em] text-cream/85">{contents.join(" + ")}</p>
         ) : null}
       </div>
-      <AddToCartButton available={bundle.availableForSale} variantId={bundle.variantId} />
+      <div data-aos="fade-up">
+        <AddToCartButton available={bundle.availableForSale} variantId={bundle.variantId} />
+      </div>
     </article>
   );
 }

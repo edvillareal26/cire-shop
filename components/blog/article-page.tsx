@@ -50,8 +50,13 @@ export function ArticlePage({ article }: ArticlePageProps) {
             >
               {article.blogTitle}
             </Link>
-            <h1 className="text-3xl tracking-tight sm:text-4xl md:text-5xl">{article.title}</h1>
-            <div className="flex flex-wrap justify-center gap-x-2 text-muted-foreground text-sm">
+            <h1 className="text-3xl tracking-tight sm:text-4xl md:text-5xl" data-aos="fade-up">
+              {article.title}
+            </h1>
+            <div
+              className="flex flex-wrap justify-center gap-x-2 text-muted-foreground text-sm"
+              data-aos="fade-up"
+            >
               {article.author && <span>{article.author}</span>}
               {article.author && <span aria-hidden>·</span>}
               <time dateTime={article.publishedAt}>{publishedAt}</time>
@@ -75,6 +80,7 @@ export function ArticlePage({ article }: ArticlePageProps) {
             <div
               // oxlint-disable-next-line react/no-danger -- Article bodies pass through sanitizeShopifyHtml when fetched.
               dangerouslySetInnerHTML={{ __html: article.body ?? "" }}
+              data-aos-children="fade-up"
             />
           </Prose>
         </Sections>

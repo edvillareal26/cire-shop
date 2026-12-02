@@ -31,9 +31,12 @@ export function ProductsGrid({ collectionUrl, eagerCount = 0, limit, title }: Pr
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl sm:text-3xl">{title}</h2>
+        <h2 className="text-2xl sm:text-3xl" data-aos="fade-up">
+          {title}
+        </h2>
         {collectionUrl && (
           <Link
+            data-aos="fade-up"
             href={collectionUrl}
             className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
           >

@@ -25,12 +25,16 @@ export default function ContactPage() {
     <Page>
       <Container className="grid max-w-216 gap-14 text-lg">
         <div className="grid gap-10 text-center">
-          <h1 className="font-serif text-4xl font-light sm:text-[2.5rem]">Contact Information</h1>
-          <p className="mx-auto max-w-200">{INTRO}</p>
+          <h1 className="font-serif text-4xl font-light sm:text-[2.5rem]" data-aos="fade-up">
+            Contact Information
+          </h1>
+          <p className="mx-auto max-w-200" data-aos="fade-up">
+            {INTRO}
+          </p>
         </div>
 
         <div className="grid gap-8 border-b border-cream/40 pb-10 md:grid-cols-2 md:items-center md:gap-0">
-          <ul className="grid justify-center gap-6 md:pr-10">
+          <ul className="grid justify-center gap-6 md:pr-10" data-aos-children="fade-up">
             <li className="flex items-center gap-4">
               <MapPin aria-hidden className="size-5 shrink-0" strokeWidth={1.25} />
               Houston, Texas
@@ -42,7 +46,10 @@ export default function ContactPage() {
               </a>
             </li>
           </ul>
-          <div className="grid gap-6 border-t border-cream/40 pt-8 md:border-t-0 md:border-l md:py-2 md:pl-9">
+          <div
+            className="grid gap-6 border-t border-cream/40 pt-8 md:border-t-0 md:border-l md:py-2 md:pl-9"
+            data-aos-children="fade-up"
+          >
             <p>
               <strong className="font-semibold">Business Hours</strong>: Monday – Saturday
             </p>
@@ -54,11 +61,11 @@ export default function ContactPage() {
         </div>
 
         <div className="mx-auto grid w-full max-w-162 gap-18">
-          <div className="grid gap-4">
+          <div className="grid gap-4" data-aos-children="fade-up">
             <p>Got questions? Send us an email. We’d love to hear from you.</p>
             <ContactForm />
           </div>
-          <div className="grid gap-6">
+          <div className="grid gap-6" data-aos-children="fade-up">
             <p>Thank you for choosing Cire Lash Collection.</p>
             <p className="italic">Perfect the ritual. Notice the detail.</p>
           </div>

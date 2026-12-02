@@ -48,18 +48,26 @@ async function AboutContent() {
     <Page>
       <Container className="grid gap-12 pb-16 sm:pb-24 md:grid-cols-2 md:items-center lg:gap-24">
         <div className="grid gap-6">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground">Our story</p>
-          <h1 className="font-serif text-4xl leading-tight font-light italic sm:text-5xl">
+          <p
+            className="text-[11px] uppercase tracking-[0.28em] text-muted-foreground"
+            data-aos="fade-up"
+          >
+            Our story
+          </p>
+          <h1
+            className="font-serif text-4xl leading-tight font-light italic sm:text-5xl"
+            data-aos="fade-up"
+          >
             Perfect the ritual.
             <br />
             Notice the detail.
           </h1>
-          <p className="leading-relaxed text-muted-foreground">
+          <p className="leading-relaxed text-muted-foreground" data-aos="fade-up">
             Cire Lash Collection creates premium lash essentials for a higher standard: lash
             extensions, adhesives, bonders and primers, designed for precision and created for the
             detail.
           </p>
-          <p className="leading-relaxed text-muted-foreground">
+          <p className="leading-relaxed text-muted-foreground" data-aos="fade-up">
             Every product is crafted for lash artists who value consistency, softness and precision
             in every set.
           </p>
@@ -79,9 +87,16 @@ async function AboutContent() {
           <ul className="grid gap-10 sm:grid-cols-3">
             {PILLARS.map((pillar, index) => (
               <li className="grid gap-3" key={pillar.title}>
-                <p className="text-[11px] tracking-[0.28em] text-muted-foreground">{`0${index + 1}`}</p>
-                <h2 className="font-serif text-3xl italic">{pillar.title}</h2>
-                <p className="leading-relaxed text-muted-foreground">{pillar.body}</p>
+                <p
+                  className="text-[11px] tracking-[0.28em] text-muted-foreground"
+                  data-aos="fade-up"
+                >{`0${index + 1}`}</p>
+                <h2 className="font-serif text-3xl italic" data-aos="fade-up">
+                  {pillar.title}
+                </h2>
+                <p className="leading-relaxed text-muted-foreground" data-aos="fade-up">
+                  {pillar.body}
+                </p>
               </li>
             ))}
           </ul>
@@ -90,6 +105,7 @@ async function AboutContent() {
       <Container className="grid justify-items-center pt-16 sm:pt-20">
         <Link
           className="inline-flex border border-foreground/70 px-8 py-3.5 text-[13px] uppercase tracking-[0.24em] transition-colors hover:bg-foreground hover:text-background"
+          data-aos="fade-up"
           href="/shop"
         >
           Shop the collection

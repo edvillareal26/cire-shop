@@ -14,7 +14,9 @@ export function BlogIndex({ blog }: BlogIndexProps) {
     <Page>
       <Container>
         <Sections className="gap-5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl">{blog.title}</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl" data-aos="fade-up">
+            {blog.title}
+          </h1>
           {blog.articles.length > 0 ? (
             <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
               {blog.articles.map((article) => (

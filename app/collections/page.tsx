@@ -38,7 +38,9 @@ export default async function CollectionsPage() {
     <Page>
       <Container>
         <Sections className="gap-5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl">Collections</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl" data-aos="fade-up">
+            Collections
+          </h1>
 
           {collections.length > 0 ? (
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">

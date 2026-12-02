@@ -201,7 +201,10 @@ function ProductInfoArea({
   const description = <ProductDescription descriptionHtml={descriptionHtml} />;
   return (
     <div className="grid gap-8">
-      <h1 className="text-[clamp(1.75rem,2.7vw,2.375rem)] leading-tight font-semibold tracking-[0.01em] text-foreground uppercase">
+      <h1
+        className="text-[clamp(1.75rem,2.7vw,2.375rem)] leading-tight font-semibold tracking-[0.01em] text-foreground uppercase"
+        data-aos="fade-up"
+      >
         {product.title}
       </h1>
 
@@ -252,17 +255,21 @@ function ProductDescription({ descriptionHtml }: { descriptionHtml: string }) {
   if (!descriptionHtml) return null;
   return (
     <section aria-labelledby="product-description" className="grid gap-2">
-      <h2 className="text-lg font-semibold" id="product-description">
+      <h2 className="text-lg font-semibold" data-aos="fade-up" id="product-description">
         Description:
       </h2>
-      <ProductInfoDescription className="text-justify" descriptionHtml={descriptionHtml} />
+      <ProductInfoDescription
+        className="text-justify"
+        data-aos-children="fade-up"
+        descriptionHtml={descriptionHtml}
+      />
     </section>
   );
 }
 
 function PriceRow({ price, product }: { price: ReactNode; product: ProductDetails }) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-aos="fade-up">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
         {price}
         {product.rating ? (
@@ -288,6 +295,7 @@ function DeliveryTermsLink() {
   return (
     <Link
       className="w-fit text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+      data-aos="fade-up"
       href="/policies/shipping-policy"
     >
       Delivery T&amp;C
@@ -358,16 +366,18 @@ function ProductInfoContent({
           product={product}
         />
         {description}
-        <ProductFormOptions handle={product.handle} />
+        <ProductFormOptions data-aos-children="fade-up" handle={product.handle} />
         {product.isGiftCard ? (
           <GiftCardPurchaseForm />
         ) : (
-          <BuyButtons
-            fallbackVariant={fallbackVariant}
-            availableForSale={product.availableForSale}
-            buyWithShop={shopConfig.pdp.buyWithShop.isEnabled}
-            quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
-          />
+          <div data-aos-children="fade-up">
+            <BuyButtons
+              fallbackVariant={fallbackVariant}
+              availableForSale={product.availableForSale}
+              buyWithShop={shopConfig.pdp.buyWithShop.isEnabled}
+              quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
+            />
+          </div>
         )}
         <DeliveryTermsLink />
       </div>
@@ -395,7 +405,11 @@ function ProductInfoFallback({
         product={product}
       />
       {description}
-      <ProductInfoOptions options={toStaticOptionGroups(product)} hideImages />
+      <ProductInfoOptions
+        data-aos-children="fade-up"
+        hideImages
+        options={toStaticOptionGroups(product)}
+      />
       {product.isGiftCard ? (
         <GiftCardPurchaseFormFallback />
       ) : (
@@ -477,7 +491,7 @@ function BuyButtonsFallback({
 }) {
   const { plans, selectedPlan } = getProductPurchaseOptions(variant);
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" data-aos-children="fade-up">
       {variant ? (
         <PurchaseOptions
           disabled

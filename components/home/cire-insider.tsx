@@ -9,17 +9,23 @@ export function CireInsider() {
       data-full-page-section
     >
       <div className="mx-auto grid max-w-3xl justify-items-center text-center">
-        <p className="font-serif text-xl tracking-[0.3em] text-[#6b5041] uppercase">Cire Insider</p>
+        <p
+          className="font-serif text-xl tracking-[0.3em] text-[#6b5041] uppercase"
+          data-aos="fade-up"
+        >
+          Cire Insider
+        </p>
         <h2
           className="mt-10 font-serif text-[2.375rem]/none font-normal italic uppercase sm:mt-12"
+          data-aos="fade-up"
           id="insider-heading"
         >
           Join the Cire List
         </h2>
-        <p className="mt-5 text-[15px] tracking-[0.18em] text-[#6b5041]">
+        <p className="mt-5 text-[15px] tracking-[0.18em] text-[#6b5041]" data-aos="fade-up">
           Get the latest news, exclusive offers and discounts.
         </p>
-        <div className="mt-12 grid w-full justify-items-center">
+        <div className="mt-12 grid w-full justify-items-center" data-aos="fade-up">
           <SubscribeForm />
         </div>
       </div>
