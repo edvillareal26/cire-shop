@@ -163,6 +163,16 @@
   }
 }
 
+/* CustomCursor draws the pointer on mouse and trackpad screens; text fields keep the system caret. */
+[data-custom-cursor],
+[data-custom-cursor] * {
+  cursor: none !important;
+}
+
+[data-custom-cursor] :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: auto !important;
+}
+
 @keyframes aos-fallback {
   to {
     opacity: 1;
