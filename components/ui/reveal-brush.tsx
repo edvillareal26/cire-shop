@@ -9,6 +9,7 @@ interface RevealBrushProps {
 }
 
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+const HANDOFF_MS = 300;
 const LASH_GROW_MS = 220;
 const LASH_LIFE_MS = 1200;
 const LASH_LIMIT = 500;
@@ -156,7 +157,7 @@ interface Photo {
   loadStarted: boolean;
   near: boolean;
   position: [string, string];
-  reveal: "armed" | "done" | "pending" | "playing";
+  reveal: "armed" | "done" | "pending" | "playing" | "settling";
   revealQueued: boolean;
   revealStart: number;
   root: HTMLElement;
@@ -183,22 +184,45 @@ export function RevealBrush({ children, className }: RevealBrushProps) {
 
   useEffect(() => {
     const root = ref.current;
-    const image = root?.querySelector("img");
-    const canvas = root?.lastElementChild;
-    if (!root || !image || !(canvas instanceof HTMLCanvasElement)) return;
-    if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
-    return trackPhoto(root, image, canvas);
+    if (!root) return;
+    const image = root.querySelector("img");
+    const canvas = root.lastElementChild;
+    if (
+      !image ||
+      !(canvas instanceof HTMLCanvasElement) ||
+      window.matchMedia(REDUCED_MOTION_QUERY).matches
+    ) {
+      root.dataset.reveal = "off";
+      return;
+    }
+    const hidden = getComputedStyle(image).opacity === "0";
+    if (hidden) image.style.opacity = "0";
+    root.dataset.reveal = "live";
+    return trackPhoto(root, image, canvas, hidden);
   }, []);
 
+  // Photos start hidden so one already on screen can reveal without a flash; the fallback shows any that script never takes over.
   return (
-    <div className={cn("relative", className)} ref={ref}>
+    <div
+      className={cn(
+        "relative motion-safe:data-[reveal=waiting]:[&_img]:animate-reveal-fallback motion-safe:data-[reveal=waiting]:[&_img]:opacity-0",
+        className,
+      )}
+      data-reveal="waiting"
+      ref={ref}
+    >
       {children}
       <canvas aria-hidden className="pointer-events-none absolute inset-0 size-full opacity-0" />
     </div>
   );
 }
 
-function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanvasElement) {
+function trackPhoto(
+  root: HTMLElement,
+  image: HTMLImageElement,
+  canvas: HTMLCanvasElement,
+  startHidden: boolean,
+) {
   const photo: Photo = {
     canvas,
     context: null,
@@ -238,13 +262,13 @@ function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanv
     },
     { rootMargin: "50% 0px" },
   );
-  // Only photos still off screen are hidden for a reveal; one already in view stays put.
+  // A photo the page has already shown stays put; a hidden one reveals once it is in view.
   const view = new IntersectionObserver(
     ([entry]) => {
       if (!entry) return;
       photo.visible = entry.isIntersecting;
       if (photo.reveal === "pending") {
-        if (entry.isIntersecting) photo.reveal = "done";
+        if (entry.isIntersecting && !startHidden) photo.reveal = "done";
         else armReveal(photo);
       }
       if (photo.reveal === "armed" && entry.intersectionRatio >= REVEAL_RATIO) queueReveal(photo);
@@ -268,6 +292,8 @@ function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanv
     view.disconnect();
     photo.disposed = true;
     photos.delete(photo);
+    // A remount, such as React's development double effects, finds an unrevealed photo still hidden.
+    if (photo.reveal !== "done") root.dataset.reveal = "waiting";
     endReveal(photo);
     unloadPhoto(photo);
     photo.lashes = [];
@@ -296,9 +322,7 @@ function queueReveal(photo: Photo) {
     return;
   }
   window.setTimeout(() => {
-    if (photo.reveal !== "armed") return;
-    endReveal(photo);
-    setShown(photo, false);
+    if (photo.reveal === "armed") endReveal(photo);
   }, REVEAL_WAIT_MS);
 }
 
@@ -309,11 +333,26 @@ function startReveal(photo: Photo) {
   wake();
 }
 
+// The photo returns beneath a finished frame, and the canvas fades only once the photo can be painted, so a large photo never flashes.
+function settleReveal(photo: Photo) {
+  photo.reveal = "settling";
+  const drawn = photo.visible && renderReveal(photo, 1);
+  photo.image.style.opacity = "";
+  if (!drawn) {
+    endReveal(photo);
+    return;
+  }
+  const finish = () => requestAnimationFrame(() => requestAnimationFrame(() => endReveal(photo)));
+  photo.image.decode().then(finish, finish);
+}
+
 function endReveal(photo: Photo) {
   if (photo.reveal === "done") return;
+  const fade = photo.reveal === "settling" ? HANDOFF_MS : 0;
   photo.reveal = "done";
   photo.image.style.opacity = "";
   unloadPhoto(photo);
+  setShown(photo, photo.lashes.length > 0, fade);
 }
 
 // WebGL only plays reveals, so only a photo waiting for one loads a texture.
@@ -340,7 +379,6 @@ async function loadPhoto(photo: Photo) {
     if (photo.revealQueued) startReveal(photo);
   } catch {
     endReveal(photo);
-    setShown(photo, false);
   }
 }
 
@@ -544,10 +582,12 @@ function tick(time: number) {
       if (progress < 1) {
         busy = true;
         setShown(photo, photo.visible && renderReveal(photo, progress));
-        continue;
+      } else {
+        settleReveal(photo);
       }
-      endReveal(photo);
+      continue;
     }
+    if (photo.reveal === "settling") continue;
     if (photo.reveal === "done") {
       if (photo.visible && moved) growLashes(photo, moved, time);
       const alive = photo.lashes.findIndex((lash) => time - lash.born < LASH_LIFE_MS);
@@ -730,8 +770,9 @@ function renderReveal(photo: Photo, reveal: number) {
   return true;
 }
 
-function setShown(photo: Photo, shown: boolean) {
+function setShown(photo: Photo, shown: boolean, fadeMs = 0) {
   if (photo.shown === shown) return;
   photo.shown = shown;
+  photo.canvas.style.transition = fadeMs ? `opacity ${fadeMs}ms` : "";
   photo.canvas.style.opacity = shown ? "1" : "0";
 }

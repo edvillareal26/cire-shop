@@ -180,6 +180,12 @@
 }
 
 @theme inline {
+  --animate-reveal-fallback: reveal-fallback 0s 3s forwards;
+  @keyframes reveal-fallback {
+    to {
+      opacity: 1;
+    }
+  }
   @keyframes tw-shimmer {
     from {
       background-position: 100% 0;
