@@ -14,6 +14,7 @@ const FRAME_MS = 1000 / 60;
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
 const MAX_PIXEL_RATIO = 2;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const REVEAL_BOX = 48;
 const REVEAL_MS = 1600;
 const REVEAL_RATIO = 0.15;
 const REVEAL_WAIT_MS = 2500;
@@ -89,17 +90,6 @@ float noise(vec2 p) {
   );
 }
 
-float fbm(vec2 p) {
-  float value = 0.0;
-  float amplitude = 0.5;
-  for (int i = 0; i < 4; i++) {
-    value += amplitude * noise(p);
-    p *= 2.0;
-    amplitude *= 0.5;
-  }
-  return value;
-}
-
 void main() {
   vec2 point = vUv * uSize;
   vec2 local = (point - uFrame.xy) / uFrame.zw;
@@ -112,7 +102,7 @@ void main() {
   }
 
   vec2 center = uFrame.xy + uFrame.zw * 0.5;
-  vec2 source = center + (point - center) / (1.0 + 0.06 * (1.0 - uReveal));
+  vec2 source = center + (point - center) / (1.0 + 0.06 * (1.0 - smoothstep(0.0, 1.0, uReveal)));
   vec3 trail = texture(uTrail, vec2(vUv.x, 1.0 - vUv.y)).rgb;
   vec2 velocity = (trail.rg - 0.5) * 2.0;
   if (trail.b > 0.0 && length(velocity) > 0.001) {
@@ -127,10 +117,17 @@ void main() {
     return;
   }
 
-  float grain = smoothstep(0.2, 0.8, fbm(local * vec2(uFrame.z / uFrame.w, 1.0) * 6.0 + uSeed));
-  float edge = 0.18;
-  float threshold = uReveal * (1.0 + edge);
-  color = texel * (1.0 - smoothstep(threshold - edge, threshold, grain));
+  vec2 cells = max(round(uFrame.zw / ${REVEAL_BOX.toFixed(1)}), 1.0);
+  vec2 cell = min(floor(local * cells), cells - 1.0);
+  vec2 cellSize = uFrame.zw / cells;
+  float row = cell.y / max(cells.y - 1.0, 1.0);
+  float delay = 0.55 * row + 0.15 * hash(cell + uSeed);
+  float grow = 1.0 - pow(1.0 - clamp((uReveal - delay) / 0.3, 0.0, 1.0), 2.0);
+  vec2 extent = grow * cellSize * 0.5;
+  vec2 inside = 1.0 - smoothstep(extent - 0.5, extent + 0.5, abs(fract(local * cells) - 0.5) * cellSize);
+  // The last of each gap fades in, so nearly grown neighbours never show hairline seams.
+  float cover = max(inside.x * inside.y, smoothstep(0.75, 1.0, grow));
+  color = texel * cover * smoothstep(0.0, 0.35, grow);
 }`;
 
 interface Box {
@@ -208,7 +205,7 @@ let lastPointer: Point | null = null;
 let lastTime = 0;
 let pointer: Point | null = null;
 
-/** Reveals the photo inside through a noise mask on first view, and smudges it under a moving pointer like a brush. */
+/** Reveals the photo inside as boxes stacking in from top to bottom on first view, and smudges it under a moving pointer like a brush. */
 export function RevealBrush({ children, className }: RevealBrushProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -634,7 +631,7 @@ function tick(time: number) {
     }
     const revealing = photo.reveal === "playing";
     if (layout && (revealing || photo.trail > 0)) {
-      draws.set(photo, [layout, 0.5 - 0.5 * Math.cos(Math.PI * progress), stroke]);
+      draws.set(photo, [layout, progress, stroke]);
     }
     busy ||= revealing || photo.trail > 0;
   }
