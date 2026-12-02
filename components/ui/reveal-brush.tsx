@@ -8,19 +8,22 @@ interface RevealBrushProps {
   className?: string;
 }
 
-const BRUSH_RADIUS = 36;
-const BRUSH_SMEAR = 28;
-const FRAME_MS = 1000 / 60;
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+const LASH_GROW_MS = 220;
+const LASH_LIFE_MS = 1200;
+const LASH_LIMIT = 500;
+const LASH_OPACITY = 0.85;
+const LASH_RGB = [22, 17, 14];
+const LASH_SPACING = 5;
+const LASH_STEPS = 8;
+const LASH_WIDTH = 1.6;
 const MAX_PIXEL_RATIO = 2;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const REVEAL_BOX = 48;
-const REVEAL_MS = 1600;
+const REVEAL_LASH_GAP = 6;
+const REVEAL_MS = 1800;
+const REVEAL_ROW = 40;
 const REVEAL_RATIO = 0.15;
 const REVEAL_WAIT_MS = 2500;
-const TRAIL_DECAY = 0.95;
-const TRAIL_REST = 0.01;
-const TRAIL_SCALE = 0.25;
 
 const VERTEX_SHADER = `#version 300 es
 in vec2 aPosition;
@@ -30,38 +33,6 @@ void main() {
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }`;
 
-// The trail stores the brush's direction in red/green around 0.5 and its wetness in blue.
-const TRAIL_SHADER = `#version 300 es
-precision highp float;
-uniform float uAspect;
-uniform float uDecay;
-uniform vec2 uFrom;
-uniform sampler2D uPrevious;
-uniform float uRadius;
-uniform vec2 uTo;
-uniform vec2 uVelocity;
-in vec2 vUv;
-out vec4 color;
-
-float segmentDistance(vec2 p, vec2 a, vec2 b) {
-  vec2 pa = p - a;
-  vec2 ba = b - a;
-  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0.0, 1.0);
-  return length(pa - ba * h);
-}
-
-void main() {
-  vec3 offset = texelFetch(uPrevious, ivec2(gl_FragCoord.xy), 0).rgb - vec3(0.5, 0.5, 0.0);
-  // 8-bit texels also step one level toward rest, so faint trails fade out instead of stalling.
-  vec3 faded = sign(offset) * max(abs(offset) * uDecay - 1.0 / 255.0, 0.0);
-  vec2 scale = vec2(uAspect, 1.0);
-  float speed = min(length(uVelocity), 1.0);
-  float dist = segmentDistance(vUv * scale, uFrom * scale, uTo * scale);
-  float stamp = (1.0 - smoothstep(uRadius * 0.35, uRadius, dist)) * step(0.001, speed);
-  vec3 brush = vec3(uVelocity * 0.5, 1.0 - pow(1.0 - speed, 3.0));
-  color = vec4(vec3(0.5, 0.5, 0.0) + mix(faded, brush, stamp), 1.0);
-}`;
-
 const IMAGE_SHADER = `#version 300 es
 precision highp float;
 uniform vec4 uContent;
@@ -69,25 +40,15 @@ uniform vec4 uFrame;
 uniform float uReveal;
 uniform vec2 uSeed;
 uniform vec2 uSize;
-uniform float uSmear;
 uniform sampler2D uTexture;
-uniform sampler2D uTrail;
 in vec2 vUv;
 out vec4 color;
 
+const float GAP = ${REVEAL_LASH_GAP.toFixed(1)};
+const vec3 INK = vec3(${LASH_RGB.map((channel) => (channel / 255).toFixed(3)).join(", ")});
+
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
 }
 
 void main() {
@@ -103,31 +64,46 @@ void main() {
 
   vec2 center = uFrame.xy + uFrame.zw * 0.5;
   vec2 source = center + (point - center) / (1.0 + 0.06 * (1.0 - smoothstep(0.0, 1.0, uReveal)));
-  vec3 trail = texture(uTrail, vec2(vUv.x, 1.0 - vUv.y)).rgb;
-  vec2 velocity = (trail.rg - 0.5) * 2.0;
-  if (trail.b > 0.0 && length(velocity) > 0.001) {
-    vec2 direction = normalize(velocity);
-    vec2 across = vec2(-direction.y, direction.x);
-    float bristles = 0.55 + 0.45 * noise(vec2(dot(point, across) * 0.3, dot(point, direction) * 0.02) + uSeed);
-    source -= direction * trail.b * bristles * uSmear;
-  }
   vec4 texel = texture(uTexture, clamp((source - uContent.xy) / uContent.zw, 0.0, 1.0));
-  if (uReveal >= 1.0) {
-    color = texel;
-    return;
-  }
 
-  vec2 cells = max(round(uFrame.zw / ${REVEAL_BOX.toFixed(1)}), 1.0);
-  vec2 cell = min(floor(local * cells), cells - 1.0);
-  vec2 cellSize = uFrame.zw / cells;
-  float row = cell.y / max(cells.y - 1.0, 1.0);
-  float delay = 0.55 * row + 0.15 * hash(cell + uSeed);
-  float grow = 1.0 - pow(1.0 - clamp((uReveal - delay) / 0.3, 0.0, 1.0), 2.0);
-  vec2 extent = grow * cellSize * 0.5;
-  vec2 inside = 1.0 - smoothstep(extent - 0.5, extent + 0.5, abs(fract(local * cells) - 0.5) * cellSize);
-  // The last of each gap fades in, so nearly grown neighbours never show hairline seams.
-  float cover = max(inside.x * inside.y, smoothstep(0.75, 1.0, grow));
-  color = texel * cover * smoothstep(0.0, 0.35, grow);
+  // Rows of lashes hang from each row's top edge, grow down as ink, then widen into the photo.
+  vec2 at = local * uFrame.zw;
+  float rows = max(round(uFrame.w / ${REVEAL_ROW.toFixed(1)}), 1.0);
+  float rowHeight = uFrame.w / rows;
+  float row = min(floor(at.y / rowHeight), rows - 1.0);
+  float ink = 0.0;
+  float photo = 0.0;
+  for (int back = 0; back < 2; back++) {
+    float r = row - float(back);
+    if (r < 0.0) continue;
+    float top = r * rowHeight;
+    float side = hash(vec2(r, 3.1) + uSeed) < 0.5 ? -1.0 : 1.0;
+    float rowDelay = 0.6 * r / max(rows - 1.0, 1.0);
+    float guess = clamp((at.y - top) / (1.35 * rowHeight), 0.0, 1.0);
+    float nearest = floor((at.x - side * 0.47 * rowHeight * guess * guess) / GAP);
+    for (int i = -4; i <= 4; i++) {
+      float k = nearest + float(i);
+      vec2 id = vec2(k, r) + uSeed;
+      float reach = rowHeight * (1.05 + 0.6 * hash(id));
+      float t = (at.y - top) / reach;
+      float grow = 1.0 - pow(1.0 - clamp((uReveal - rowDelay - 0.1 * hash(id + 7.1)) / 0.28, 0.0, 1.0), 3.0);
+      if (t < 0.0 || t > grow) continue;
+      float curl = side * reach * (0.25 + 0.2 * hash(id + 3.7));
+      float x = (k + 0.5 + 0.6 * (hash(id + 1.3) - 0.5)) * GAP + curl * t * t;
+      float slope = 2.0 * curl * t / reach;
+      float wet = smoothstep(0.6, 1.0, grow);
+      float thin = ${(LASH_WIDTH / 2).toFixed(2)} * (1.0 - t / grow) + 0.2;
+      float wide = thin + GAP * 0.65 * wet;
+      float d = abs(at.x - x) / sqrt(1.0 + slope * slope);
+      ink = max(ink, (1.0 - smoothstep(thin - 0.6, thin + 0.6, d)) * (1.0 - wet));
+      photo = max(photo, (1.0 - smoothstep(wide - 0.6, wide + 0.6, d)) * wet);
+    }
+  }
+  // Whatever the strands leave uncovered fades in as each row finishes.
+  float rowDone = clamp((uReveal - 0.6 * row / max(rows - 1.0, 1.0)) / 0.4, 0.0, 1.0);
+  photo = max(photo, smoothstep(0.85, 1.0, rowDone));
+  ink *= ${LASH_OPACITY.toFixed(2)};
+  color = texel * photo * (1.0 - ink) + vec4(INK, 1.0) * ink;
 }`;
 
 interface Box {
@@ -141,8 +117,6 @@ interface Layout {
   content: Box;
   frame: Box;
   height: number;
-  left: number;
-  top: number;
   width: number;
 }
 
@@ -151,25 +125,19 @@ interface Point {
   y: number;
 }
 
-interface Stroke {
-  from: Point;
-  to: Point;
-  velocity: Point;
+interface Lash {
+  born: number;
+  curl: number;
+  length: number;
+  normal: Point;
+  root: Point;
+  tangent: Point;
 }
 
-interface Target {
-  framebuffer: WebGLFramebuffer;
-  texture: WebGLTexture;
-}
-
-interface Renderer {
+interface Gpu {
+  canvas: HTMLCanvasElement;
   gl: WebGL2RenderingContext;
-  image: Program<"content" | "frame" | "reveal" | "seed" | "size" | "smear" | "texture" | "trail">;
-  texture: WebGLTexture;
-  trail: Program<"aspect" | "decay" | "from" | "previous" | "radius" | "to" | "velocity">;
-  trailHeight: number;
-  trailTargets: [Target, Target] | null;
-  trailWidth: number;
+  image: Program<"content" | "frame" | "reveal" | "seed" | "size" | "texture">;
 }
 
 interface Program<Name extends string> {
@@ -179,13 +147,15 @@ interface Program<Name extends string> {
 
 interface Photo {
   canvas: HTMLCanvasElement;
+  context: CanvasRenderingContext2D | null;
   disposed: boolean;
   fit: string;
   image: HTMLImageElement;
+  lashCount: number;
+  lashes: Lash[];
   loadStarted: boolean;
   near: boolean;
   position: [string, string];
-  renderer: Renderer | null;
   reveal: "armed" | "done" | "pending" | "playing";
   revealQueued: boolean;
   revealStart: number;
@@ -194,18 +164,20 @@ interface Photo {
   shown: boolean;
   source: HTMLImageElement | null;
   sourceUrl: string;
+  texture: WebGLTexture | null;
   textureWidth: number;
-  trail: number;
+  travel: number;
   visible: boolean;
 }
 
 const photos = new Set<Photo>();
 let animationFrame = 0;
+// One WebGL context serves every photo, since browsers cap a page at about 16.
+let gpu: Gpu | null | undefined;
 let lastPointer: Point | null = null;
-let lastTime = 0;
 let pointer: Point | null = null;
 
-/** Reveals the photo inside as boxes stacking in from top to bottom on first view, and smudges it under a moving pointer like a brush. */
+/** Reveals the photo inside as rows of lashes filling in from top to bottom on first view, and draws fading lashes along a moving pointer. */
 export function RevealBrush({ children, className }: RevealBrushProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -229,13 +201,15 @@ export function RevealBrush({ children, className }: RevealBrushProps) {
 function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanvasElement) {
   const photo: Photo = {
     canvas,
+    context: null,
     disposed: false,
     fit: "fill",
     image,
+    lashCount: 0,
+    lashes: [],
     loadStarted: false,
     near: false,
     position: ["50%", "50%"],
-    renderer: null,
     reveal: "pending",
     revealQueued: false,
     revealStart: 0,
@@ -244,8 +218,9 @@ function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanv
     shown: false,
     source: null,
     sourceUrl: "",
+    texture: null,
     textureWidth: 0,
-    trail: 0,
+    travel: 0,
     visible: false,
   };
   if (photos.size === 0 && window.matchMedia(HOVER_QUERY).matches) {
@@ -258,7 +233,8 @@ function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanv
   const near = new IntersectionObserver(
     ([entry]) => {
       photo.near = entry?.isIntersecting ?? false;
-      requestLoad(photo);
+      if (photo.near) requestLoad(photo);
+      else if (photo.reveal !== "playing") unloadPhoto(photo);
     },
     { rootMargin: "50% 0px" },
   );
@@ -278,7 +254,7 @@ function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanv
   );
   // A <picture> can swap to another source on resize; the texture follows it.
   const swap = () => {
-    if (photo.source && currentUrl(photo.image) !== photo.sourceUrl) void refreshSource(photo);
+    if (photo.texture && currentUrl(photo.image) !== photo.sourceUrl) void refreshSource(photo);
   };
   image.addEventListener("load", swap);
   resize.observe(root);
@@ -293,8 +269,8 @@ function trackPhoto(root: HTMLElement, image: HTMLImageElement, canvas: HTMLCanv
     photo.disposed = true;
     photos.delete(photo);
     endReveal(photo);
-    photo.renderer?.gl.getExtension("WEBGL_lose_context")?.loseContext();
-    photo.renderer = null;
+    unloadPhoto(photo);
+    photo.lashes = [];
     if (photos.size > 0) return;
     window.removeEventListener("pointermove", trackPointer);
     window.removeEventListener("pointerout", dropPointer);
@@ -327,7 +303,7 @@ function queueReveal(photo: Photo) {
 }
 
 function startReveal(photo: Photo) {
-  if (photo.reveal !== "armed" || !photo.renderer) return;
+  if (photo.reveal !== "armed" || !photo.texture) return;
   photo.reveal = "playing";
   photo.revealStart = performance.now();
   wake();
@@ -337,45 +313,43 @@ function endReveal(photo: Photo) {
   if (photo.reveal === "done") return;
   photo.reveal = "done";
   photo.image.style.opacity = "";
+  unloadPhoto(photo);
 }
 
-// A photo already in view needs WebGL only for the brush, so it waits for idle time and is
-// skipped where there is no hover.
+// WebGL only plays reveals, so only a photo waiting for one loads a texture.
 function requestLoad(photo: Photo) {
-  if (photo.loadStarted || !photo.near || photo.reveal === "pending") return;
-  if (photo.reveal !== "armed" && !window.matchMedia(HOVER_QUERY).matches) return;
+  if (photo.loadStarted || !photo.near || photo.reveal !== "armed") return;
   photo.loadStarted = true;
-  if (photo.reveal === "armed") void loadPhoto(photo);
-  else if ("requestIdleCallback" in window) requestIdleCallback(() => void loadPhoto(photo));
-  else setTimeout(() => void loadPhoto(photo), 300);
+  void loadPhoto(photo);
 }
 
 async function loadPhoto(photo: Photo) {
   try {
-    const source = await loadSource(photo.image);
-    if (photo.disposed) return;
+    const source =
+      photo.source && photo.sourceUrl === currentUrl(photo.image)
+        ? photo.source
+        : await loadSource(photo.image);
+    if (photo.disposed || !photo.loadStarted || photo.texture) return;
     photo.source = source;
     photo.sourceUrl = currentUrl(photo.image);
     readFit(photo);
-    photo.renderer = createRenderer(photo.canvas);
-    if (!photo.renderer) throw new Error("WebGL2 is unavailable.");
-    photo.canvas.addEventListener(
-      "webglcontextlost",
-      () => {
-        photo.renderer = null;
-        endReveal(photo);
-        setShown(photo, false);
-      },
-      { once: true },
-    );
+    photo.texture = createTexture();
+    if (!photo.texture) throw new Error("WebGL2 is unavailable.");
     resizePhoto(photo);
     upload(photo);
     if (photo.revealQueued) startReveal(photo);
   } catch {
-    photo.renderer = null;
     endReveal(photo);
     setShown(photo, false);
   }
+}
+
+// A photo far off screen gives its texture back and loads again on its way into range.
+function unloadPhoto(photo: Photo) {
+  photo.loadStarted = false;
+  photo.textureWidth = 0;
+  if (photo.texture) gpu?.gl.deleteTexture(photo.texture);
+  photo.texture = null;
 }
 
 async function refreshSource(photo: Photo) {
@@ -420,7 +394,22 @@ async function loadSource(image: HTMLImageElement): Promise<HTMLImageElement> {
   return copy;
 }
 
-function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
+function createTexture(): WebGLTexture | null {
+  if (gpu === undefined) gpu = createGpu();
+  if (!gpu) return null;
+  const { gl } = gpu;
+  const texture = gl.createTexture();
+  if (!texture) return null;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
+}
+
+function createGpu(): Gpu | null {
+  const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   const image = createProgram(gl, IMAGE_SHADER, [
@@ -429,39 +418,31 @@ function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
     "reveal",
     "seed",
     "size",
-    "smear",
     "texture",
-    "trail",
   ]);
-  const trail = createProgram(gl, TRAIL_SHADER, [
-    "aspect",
-    "decay",
-    "from",
-    "previous",
-    "radius",
-    "to",
-    "velocity",
-  ]);
-  const texture = gl.createTexture();
-  if (!image || !trail || !texture) return null;
+  if (!image) return null;
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  setSampling(gl);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-
   gl.useProgram(image.program);
   gl.uniform1i(image.uniforms.texture, 0);
-  gl.uniform1i(image.uniforms.trail, 1);
-  gl.uniform1f(image.uniforms.smear, BRUSH_SMEAR);
-  gl.useProgram(trail.program);
-  gl.uniform1i(trail.uniforms.previous, 0);
 
-  return { gl, image, texture, trail, trailHeight: 0, trailTargets: null, trailWidth: 0 };
+  canvas.addEventListener(
+    "webglcontextlost",
+    () => {
+      gpu = null;
+      for (const photo of photos) {
+        photo.texture = null;
+        endReveal(photo);
+        setShown(photo, photo.lashes.length > 0);
+      }
+    },
+    { once: true },
+  );
+  return { canvas, gl, image };
 }
 
 function createProgram<Name extends string>(
@@ -491,63 +472,11 @@ function createProgram<Name extends string>(
   return { program, uniforms };
 }
 
-function setSampling(gl: WebGL2RenderingContext) {
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-}
-
-function createTarget(gl: WebGL2RenderingContext, width: number, height: number): Target | null {
-  const texture = gl.createTexture();
-  const framebuffer = gl.createFramebuffer();
-  if (!texture || !framebuffer) return null;
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  setSampling(gl);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return { framebuffer, texture };
-}
-
-function resizeTrail(renderer: Renderer, width: number, height: number) {
-  const trailWidth = Math.max(1, Math.round(width * TRAIL_SCALE));
-  const trailHeight = Math.max(1, Math.round(height * TRAIL_SCALE));
-  if (
-    renderer.trailTargets &&
-    renderer.trailWidth === trailWidth &&
-    renderer.trailHeight === trailHeight
-  ) {
-    return;
-  }
-  const { gl } = renderer;
-  for (const target of renderer.trailTargets ?? []) {
-    gl.deleteFramebuffer(target.framebuffer);
-    gl.deleteTexture(target.texture);
-  }
-  const first = createTarget(gl, trailWidth, trailHeight);
-  const second = createTarget(gl, trailWidth, trailHeight);
-  renderer.trailTargets = first && second ? [first, second] : null;
-  renderer.trailWidth = trailWidth;
-  renderer.trailHeight = trailHeight;
-  clearTrail(renderer);
-}
-
-function clearTrail({ gl, trailTargets }: Renderer) {
-  gl.clearColor(0.5, 0.5, 0, 1);
-  for (const target of trailTargets ?? []) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-  }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-}
-
 // The texture matches the photo's on-screen size, so it is as sharp as the photo without
 // holding a full-resolution copy in GPU memory.
 function upload(photo: Photo) {
-  const { renderer, source } = photo;
-  if (!renderer || !source) return;
+  const { source, texture } = photo;
+  if (!gpu || !texture || !source) return;
   const width = textureWidth(photo, source);
   const height = Math.max(1, Math.round((width * source.naturalHeight) / source.naturalWidth));
   const scratch = document.createElement("canvas");
@@ -557,7 +486,7 @@ function upload(photo: Photo) {
   if (!context) return;
   context.imageSmoothingQuality = "high";
   context.drawImage(source, 0, 0, width, height);
-  const { gl, texture } = renderer;
+  const { gl } = gpu;
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
@@ -570,9 +499,9 @@ function resizePhoto(photo: Photo) {
   const height = Math.max(1, Math.round(photo.root.clientHeight * ratio));
   if (photo.canvas.width !== width) photo.canvas.width = width;
   if (photo.canvas.height !== height) photo.canvas.height = height;
-  if (photo.renderer) resizeTrail(photo.renderer, photo.root.clientWidth, photo.root.clientHeight);
-  if (photo.source) readFit(photo);
-  if (photo.source && textureWidth(photo, photo.source) > photo.textureWidth * 1.25) upload(photo);
+  if (!photo.source) return;
+  readFit(photo);
+  if (textureWidth(photo, photo.source) > photo.textureWidth * 1.25) upload(photo);
 }
 
 function textureWidth(photo: Photo, source: HTMLImageElement) {
@@ -599,94 +528,130 @@ function dropPointer(event: PointerEvent) {
 
 function wake() {
   if (animationFrame) return;
-  lastTime = 0;
   animationFrame = requestAnimationFrame(tick);
 }
 
-// Strokes follow the pointer's own movement, so scrolling under a resting pointer paints nothing.
+// Lashes follow the pointer's own movement, so scrolling under a resting pointer draws nothing.
 function tick(time: number) {
-  const frames = (lastTime ? Math.min(time - lastTime, 100) : FRAME_MS) / FRAME_MS;
-  lastTime = time;
-  const decay = TRAIL_DECAY ** frames;
   const moved =
     pointer && lastPointer ? { x: pointer.x - lastPointer.x, y: pointer.y - lastPointer.y } : null;
   lastPointer = pointer;
 
-  const draws = new Map<Photo, [Layout, number, Stroke | null]>();
   let busy = false;
   for (const photo of photos) {
-    const progress =
-      photo.reveal === "playing" ? Math.min((time - photo.revealStart) / REVEAL_MS, 1) : 1;
-    if (photo.reveal === "playing" && progress >= 1) endReveal(photo);
-    const layout = photo.visible && photo.renderer && photo.source ? measure(photo) : null;
-    const stroke = layout && photo.reveal === "done" ? strokeOver(layout, moved, frames) : null;
-    photo.trail *= decay;
-    if (stroke) {
-      const speed = Math.min(Math.hypot(stroke.velocity.x, stroke.velocity.y), 1);
-      photo.trail = Math.max(photo.trail, 1 - (1 - speed) ** 3);
+    if (photo.reveal === "playing") {
+      const progress = (time - photo.revealStart) / REVEAL_MS;
+      if (progress < 1) {
+        busy = true;
+        setShown(photo, photo.visible && renderReveal(photo, progress));
+        continue;
+      }
+      endReveal(photo);
     }
-    if (photo.trail < TRAIL_REST && photo.trail > 0) {
-      photo.trail = 0;
-      if (photo.renderer) clearTrail(photo.renderer);
+    if (photo.reveal === "done") {
+      if (photo.visible && moved) growLashes(photo, moved, time);
+      const alive = photo.lashes.findIndex((lash) => time - lash.born < LASH_LIFE_MS);
+      photo.lashes.splice(0, alive === -1 ? photo.lashes.length : alive);
+      if (photo.lashes.length > 0) {
+        busy = true;
+        drawLashes(photo, time);
+      }
     }
-    const revealing = photo.reveal === "playing";
-    if (layout && (revealing || photo.trail > 0)) {
-      draws.set(photo, [layout, progress, stroke]);
-    }
-    busy ||= revealing || photo.trail > 0;
+    setShown(photo, photo.reveal === "armed" || photo.lashes.length > 0);
   }
-
-  for (const [photo, [layout, reveal, stroke]] of draws) {
-    if (!photo.renderer) continue;
-    if (photo.trail > 0) paintTrail(photo.renderer, layout, stroke, decay);
-    render(photo, photo.renderer, layout, reveal);
-  }
-  for (const photo of photos) setShown(photo, photo.reveal === "armed" || draws.has(photo));
   animationFrame = busy ? requestAnimationFrame(tick) : 0;
 }
 
-function strokeOver(layout: Layout, moved: Point | null, frames: number): Stroke | null {
-  if (!pointer || !moved || (moved.x === 0 && moved.y === 0)) return null;
-  const to = { x: pointer.x - layout.left, y: pointer.y - layout.top };
+// Lashes rise from the path like an upper lash line whichever way the pointer moves.
+function growLashes(photo: Photo, moved: Point, time: number) {
+  const distance = Math.hypot(moved.x, moved.y);
+  if (!pointer || distance === 0) return;
+  const box = photo.root.getBoundingClientRect();
+  const to = { x: pointer.x - box.left, y: pointer.y - box.top };
   const from = { x: to.x - moved.x, y: to.y - moved.y };
   const inside = (point: Point) =>
-    point.x >= 0 && point.y >= 0 && point.x <= layout.width && point.y <= layout.height;
-  if (!inside(to) && !inside(from)) return null;
-  const scale = 1 / (BRUSH_RADIUS * frames);
-  const velocity = { x: moved.x * scale, y: moved.y * scale };
-  const length = Math.hypot(velocity.x, velocity.y);
-  if (length > 1) {
-    velocity.x /= length;
-    velocity.y /= length;
+    point.x >= 0 && point.y >= 0 && point.x <= box.width && point.y <= box.height;
+  if (!inside(to) && !inside(from)) {
+    photo.travel = 0;
+    return;
   }
-  return { from, to, velocity };
+  const tangent = { x: moved.x / distance, y: moved.y / distance };
+  const up = tangent.x > 0 || (tangent.x === 0 && tangent.y < 0) ? 1 : -1;
+  const normal = { x: tangent.y * up, y: -tangent.x * up };
+  let next = LASH_SPACING - photo.travel;
+  for (; next <= distance; next += LASH_SPACING) {
+    // Lengths rise and fall along the stroke like a lash map.
+    const length = 14 + 10 * (0.5 + 0.5 * Math.sin(photo.lashCount++ * 0.35)) + Math.random() * 5;
+    const lean = 0.2 + (Math.random() - 0.5) * 0.3;
+    const drift = (Math.random() - 0.5) * 2;
+    const direction = { x: normal.x + tangent.x * lean, y: normal.y + tangent.y * lean };
+    const size = Math.hypot(direction.x, direction.y);
+    photo.lashes.push({
+      born: time,
+      curl: length * (0.3 + Math.random() * 0.15),
+      length,
+      normal: { x: direction.x / size, y: direction.y / size },
+      root: {
+        x: from.x + tangent.x * next + normal.x * drift,
+        y: from.y + tangent.y * next + normal.y * drift,
+      },
+      tangent,
+    });
+  }
+  photo.travel = distance - (next - LASH_SPACING);
+  if (photo.lashes.length > LASH_LIMIT) photo.lashes.splice(0, photo.lashes.length - LASH_LIMIT);
 }
 
-function paintTrail(renderer: Renderer, layout: Layout, stroke: Stroke | null, decay: number) {
-  const { gl, trail, trailTargets } = renderer;
-  if (!trailTargets) return;
-  const [previous, next] = trailTargets;
-  const normalize = (point: Point) => [point.x / layout.width, point.y / layout.height] as const;
-  gl.useProgram(trail.program);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, next.framebuffer);
-  gl.viewport(0, 0, renderer.trailWidth, renderer.trailHeight);
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, previous.texture);
-  gl.uniform1f(trail.uniforms.aspect, layout.width / layout.height);
-  gl.uniform1f(trail.uniforms.decay, decay);
-  gl.uniform1f(trail.uniforms.radius, BRUSH_RADIUS / layout.height);
-  gl.uniform2f(trail.uniforms.from, ...normalize(stroke?.from ?? { x: -1e4, y: -1e4 }));
-  gl.uniform2f(trail.uniforms.to, ...normalize(stroke?.to ?? { x: -1e4, y: -1e4 }));
-  gl.uniform2f(trail.uniforms.velocity, stroke?.velocity.x ?? 0, stroke?.velocity.y ?? 0);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  renderer.trailTargets = [next, previous];
+function drawLashes(photo: Photo, time: number) {
+  photo.context ??= photo.canvas.getContext("2d");
+  const { canvas, context } = photo;
+  if (!context) return;
+  const ratio = pixelRatio();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.fillStyle = `rgb(${LASH_RGB.join(" ")})`;
+  for (const lash of photo.lashes) {
+    const age = time - lash.born;
+    const grow = 1 - (1 - Math.min(age / LASH_GROW_MS, 1)) ** 3;
+    const fade = Math.min(Math.max((age / LASH_LIFE_MS - 0.35) / 0.65, 0), 1);
+    context.globalAlpha = LASH_OPACITY * (1 - fade * fade * (3 - 2 * fade));
+    traceLash(context, lash, grow);
+    context.fill();
+  }
+  context.globalAlpha = 1;
 }
 
-function measure(photo: Photo): Layout | null {
+// Outlines a curve from the root, out along one side and back along the other, tapering to the tip.
+function traceLash(context: CanvasRenderingContext2D, lash: Lash, grow: number) {
+  const reach = lash.length * grow;
+  const bend = lash.curl * grow;
+  const controlX = lash.normal.x * reach * 0.6;
+  const controlY = lash.normal.y * reach * 0.6;
+  const tipX = lash.normal.x * reach + lash.tangent.x * bend;
+  const tipY = lash.normal.y * reach + lash.tangent.y * bend;
+  context.beginPath();
+  for (let step = 0; step <= LASH_STEPS * 2 + 1; step++) {
+    const forward = step <= LASH_STEPS;
+    const s = (forward ? step : LASH_STEPS * 2 + 1 - step) / LASH_STEPS;
+    const x = 2 * (1 - s) * s * controlX + s * s * tipX;
+    const y = 2 * (1 - s) * s * controlY + s * s * tipY;
+    const dx = 2 * (1 - s) * controlX + 2 * s * (tipX - controlX);
+    const dy = 2 * (1 - s) * controlY + 2 * s * (tipY - controlY);
+    const half =
+      ((forward ? 1 : -1) * (LASH_WIDTH * 0.5 * (1 - s) + 0.15)) / (Math.hypot(dx, dy) || 1);
+    const pointX = lash.root.x + x - dy * half;
+    const pointY = lash.root.y + y + dx * half;
+    if (step === 0) context.moveTo(pointX, pointY);
+    else context.lineTo(pointX, pointY);
+  }
+  context.closePath();
+}
+
+function measure(photo: Photo, source: HTMLImageElement): Layout | null {
   const root = photo.root.getBoundingClientRect();
   const box = photo.image.getBoundingClientRect();
-  if (!photo.source || root.width === 0 || box.width === 0) return null;
+  if (root.width === 0 || box.width === 0) return null;
   const frame = {
     height: box.height,
     width: box.width,
@@ -694,11 +659,9 @@ function measure(photo: Photo): Layout | null {
     y: box.top - root.top,
   };
   return {
-    content: fitContent(frame, photo.source, photo),
+    content: fitContent(frame, source, photo),
     frame,
     height: root.height,
-    left: root.left,
-    top: root.top,
     width: root.width,
   };
 }
@@ -729,23 +692,42 @@ function offset(value: string, free: number) {
     : Number.parseFloat(value) || 0;
 }
 
-function render(photo: Photo, renderer: Renderer, layout: Layout, reveal: number) {
-  const { gl, image, texture, trailTargets } = renderer;
+// Each photo draws into the shared canvas's bottom-left corner, the bottom rows of its image, then copies them.
+function renderReveal(photo: Photo, reveal: number) {
+  photo.context ??= photo.canvas.getContext("2d");
+  const { canvas: target, context, source, texture } = photo;
+  const layout = gpu && source ? measure(photo, source) : null;
+  if (!gpu || !context || !texture || !layout) return false;
+  const { canvas, gl, image } = gpu;
   const { content, frame, height, width } = layout;
+  if (canvas.width < target.width) canvas.width = target.width;
+  if (canvas.height < target.height) canvas.height = target.height;
   gl.useProgram(image.program);
-  gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  gl.viewport(0, 0, target.width, target.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, trailTargets?.[0].texture ?? null);
   gl.uniform2f(image.uniforms.size, width, height);
   gl.uniform4f(image.uniforms.frame, frame.x, frame.y, frame.width, frame.height);
   gl.uniform4f(image.uniforms.content, content.x, content.y, content.width, content.height);
   gl.uniform1f(image.uniforms.reveal, reveal);
   gl.uniform2f(image.uniforms.seed, ...photo.seed);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, target.width, target.height);
+  context.drawImage(
+    canvas,
+    0,
+    canvas.height - target.height,
+    target.width,
+    target.height,
+    0,
+    0,
+    target.width,
+    target.height,
+  );
+  return true;
 }
 
 function setShown(photo: Photo, shown: boolean) {
