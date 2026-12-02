@@ -109,7 +109,7 @@ export async function Footer() {
           <FooterColumn links={COLLECTION} title="Collection" />
           <section
             aria-labelledby="footer-cire"
-            className="col-span-2 grid justify-items-center gap-5 text-center lg:col-span-1 lg:content-start"
+            className="order-last col-span-2 grid justify-items-center gap-5 text-center lg:order-none lg:col-span-1 lg:content-start"
           >
             <div>
               <h2 className={HEADING_CLASS} id="footer-cire">
@@ -155,7 +155,7 @@ export async function Footer() {
       </Container>
 
       <Container className="sm:px-10 lg:px-[3%]">
-        <div className="mt-6 grid items-end gap-8 pb-3 lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mt-12 grid items-end gap-8 pb-3 lg:mt-6 lg:grid-cols-[1fr_auto_1fr]">
           <span aria-hidden className="hidden lg:block" />
           <Link className="justify-self-center" href="/">
             <Logo className="h-25" tone="cream" />
