@@ -5,13 +5,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { DiscountBadge } from "@/components/product/discount-badge";
 import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
+import { RevealBrush } from "@/components/ui/reveal-brush";
 import { getDiscountPercent } from "@/lib/product";
 
 function ProductCard({ className, children, ...props }: ComponentProps<"article">) {
   return (
     <article
       data-slot="product-card"
-      className={cn("relative flex flex-col h-full overflow-hidden", className)}
+      className={cn("group/card relative flex flex-col h-full overflow-hidden", className)}
       {...props}
     >
       {children}
@@ -35,6 +36,7 @@ interface ProductCardImageProps {
   alt: string;
   children?: ReactNode;
   className?: string;
+  effects?: boolean;
   height?: number;
   loading?: "eager" | "lazy";
   outOfStock?: boolean;
@@ -47,6 +49,7 @@ function ProductCardImage({
   alt,
   children,
   className,
+  effects = false,
   height,
   loading = "lazy",
   outOfStock = false,
@@ -54,20 +57,30 @@ function ProductCardImage({
   src,
   width,
 }: ProductCardImageProps) {
+  const image = src ? (
+    <Image
+      src={src}
+      alt={alt}
+      {...(width && height ? { height, width } : { fill: true })}
+      className={cn(
+        "absolute inset-0 size-full object-cover",
+        effects && "transition-transform duration-700 group-hover/card:scale-105",
+      )}
+      loading={loading}
+      sizes="100vw"
+    />
+  ) : null;
   return (
     <div
       data-slot="product-card-image"
       className={cn("relative aspect-square overflow-hidden", className)}
     >
       {src ? (
-        <Image
-          src={src}
-          alt={alt}
-          {...(width && height ? { height, width } : { fill: true })}
-          className="absolute inset-0 size-full object-cover"
-          loading={loading}
-          sizes="100vw"
-        />
+        effects ? (
+          <RevealBrush className="absolute inset-0">{image}</RevealBrush>
+        ) : (
+          image
+        )
       ) : (
         <ImagePlaceholder className="size-full" />
       )}
